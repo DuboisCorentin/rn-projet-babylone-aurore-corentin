@@ -3,5 +3,12 @@ import { Stack } from "expo-router";
 export const unstable_settings = { anchor: "(tabs)" };
 
 export default function RootLayout() {
-  return <Stack />;
+  return (
+    <Stack screenOptions={{ headerTransparent: false }}>
+      <Stack.Screen
+        name="(tabs)"
+        options={{ headerShown: false, title: "Séjours" }}
+      />
+    </Stack>
+  );
 }
