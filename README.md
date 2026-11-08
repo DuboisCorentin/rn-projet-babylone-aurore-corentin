@@ -10,5 +10,5 @@ Recipes diaries
 - **Babylone Isshak** : recipe catalog and recipe creation
 
 ## Public API used 
-**TheMealDB** - https://www.themealdb.com/ 
+**TheMealDB** - https://www.themealdb.com/api/json/v1/1
 
