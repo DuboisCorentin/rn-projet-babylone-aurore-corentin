@@ -71,11 +71,6 @@ export type RecipeFilters = {
   category: RecipeCategory | "all";
 };
 
-export const DEFAULT_RECIPE_FILTERS: RecipeFilters = {
-  query: "",
-  category: "all",
-};
-
 function normalize(text: string): string {
   return text
     .normalize("NFD")
