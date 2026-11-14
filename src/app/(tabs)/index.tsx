@@ -1,17 +1,124 @@
-import { StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 
-export default function Index() {
+import { RecipeCard } from "@/components/recipe-card";
+import { RecipeFiltersBar } from "@/components/recipe-filters-bar";
+import { StateMessage } from "@/components/state-message";
+
+import { useAreas } from "@/hooks/use-areas";
+import { useColumns } from "@/hooks/use-columns";
+import { useFavorites } from "@/hooks/use-favorites";
+import { useRecipeFilters } from "@/hooks/use-recipe-filters";
+import { useRecipes } from "@/hooks/use-recipes";
+
+import { Recipe } from "@/models/recipe";
+import { COLORS } from "@/theme/colors";
+
+const NO_RECIPES: Recipe[] = [];
+
+export default function CatalogScreen() {
+  const { state, reload } = useRecipes();
+  const recipes = state.status === "success" ? state.recipes : NO_RECIPES;
+  const { filters, updateFilters, visibleRecipes } = useRecipeFilters(recipes);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const columns = useColumns();
+  const areas = useAreas();
+
+  if (state.status === "loading") {
+    return <StateMessage variant="loading" />;
+  }
+
+  if (state.status === "error") {
+    return (
+      <StateMessage variant="error" message={state.message} onRetry={reload} />
+    );
+  }
+
+  const count = visibleRecipes.length;
+
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
+    <View style={styles.screen}>
+      <FlatList
+        // FlatList ne change pas de nombre de colonnes à chaud :
+        // changer sa key force un nouveau montage
+        key={columns}
+        data={visibleRecipes}
+        numColumns={columns}
+        keyExtractor={(recipe) => recipe.id}
+        style={styles.list}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <View style={styles.headingRow}>
+              <Text style={styles.heading}>
+                Hello [firstname],{"\n"}what are we cooking tonight?
+              </Text>
+            </View>
+            <RecipeFiltersBar
+              filters={filters}
+              onChange={updateFilters}
+              countries={areas}
+            />
+            <Text style={styles.count}>
+              {count} {count > 1 ? "recipes" : "recipe"}
+            </Text>
+          </View>
+        }
+        renderItem={({ item }) => (
+          <View style={[styles.cell, { width: `${100 / columns}%` }]}>
+            <RecipeCard
+              recipe={item}
+              isFavorite={isFavorite(item.id)}
+              onToggleFavorite={toggleFavorite}
+            />
+          </View>
+        )}
+        ListEmptyComponent={
+          <StateMessage
+            variant="empty"
+            message="No recipe matches your search."
+          />
+        }
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
+    backgroundColor: COLORS.white,
+  },
+  list: {
+    flex: 1,
+  },
+  container: {
+    width: "100%",
+    maxWidth: 1100,
+    alignSelf: "center",
+    padding: 8,
+  },
+  header: {
+    gap: 16,
+    padding: 8,
+    paddingTop: 16,
+  },
+  headingRow: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 12,
+  },
+  heading: {
+    flex: 1,
+    fontSize: 26,
+    fontWeight: "500",
+    color: COLORS.ink,
+  },
+  count: {
+    fontSize: 13,
+    color: COLORS.grey,
+  },
+  cell: {
+    padding: 8,
   },
 });

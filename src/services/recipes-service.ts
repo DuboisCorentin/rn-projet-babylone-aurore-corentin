@@ -2,6 +2,7 @@ import { Ingredient, Recipe, RECIPE_CATEGORY_LABELS, RecipeCategory,} from "@/mo
 
 const BASE_URL = "https://www.themealdb.com/api/json/v1/1";
 const RECIPES_URL = `${BASE_URL}/search.php?s=`;
+const AREAS_URL = `${BASE_URL}/list.php?a=list`;
 const INGREDIENT_IMAGE_URL = "https://www.themealdb.com/images/ingredients";
 
 // L'API numérote les ingrédients de 1 à 20 (strIngredient1…strIngredient20)
@@ -16,7 +17,6 @@ type MealResponse = {
   strArea: string | null;
   strTags: string | null;
   strInstructions: string;
-  // strIngredient1…20 et strMeasure1…20 : lus par leur nom calculé
   [key: string]: string | null;
 };
 
@@ -88,4 +88,25 @@ export async function fetchRecipes(): Promise<Recipe[]> {
     throw new Error(`Erreur HTTP ${response.status}`);
   const data: MealsResponse = await response.json();
   return (data.meals ?? []).map(toRecipe);
+}
+
+
+//***********************************COUNTRIES***********************************//
+
+type AreasResponse = {
+  meals: { strArea: string }[] | null;
+};
+
+export async function fetchAreas(): Promise<string[]> {
+  const response = await fetch(AREAS_URL);
+  if (!response.ok)
+    throw new Error(`Erreur HTTP ${response.status}`);
+  const data: AreasResponse = await response.json();
+  const areas = (data.meals ?? [])
+    .map((meal) => meal.strArea)
+    .filter((area) => area !== "Unknown");
+  // L'API renvoie des doublons : un même adjectif pour deux pays
+  // ("Dominican" = Dominique et République dominicaine, "Congolese"…).
+  // Un Set ne garde qu'un exemplaire de chaque valeur
+  return [...new Set(areas)].sort((a, b) => a.localeCompare(b));
 }

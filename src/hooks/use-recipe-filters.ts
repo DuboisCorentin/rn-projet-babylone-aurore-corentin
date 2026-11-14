@@ -4,7 +4,8 @@ import { matchesFilters, Recipe, RecipeFilters} from "@/models/recipe";
 
 const DEFAULT_RECIPE_FILTERS: RecipeFilters = {
   query: "",
-  category: "all",
+  categories: [],
+  origin: null,
 };
 
 // Contrôleur : l'état des filtres et la liste qui en découle
