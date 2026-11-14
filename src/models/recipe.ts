@@ -36,16 +36,6 @@ export const RECIPE_CATEGORIES = Object.keys(
   RECIPE_CATEGORY_LABELS,
 ) as RecipeCategory[];
 
-// Catégories mises en avant sous forme de tags sur l'accueil.
-export const FEATURED_CATEGORIES: RecipeCategory[] = [
-  "breakfast",
-  "starter",
-  "beef",
-  "chicken",
-  "vegetarian",
-  "dessert",
-];
-
 // Le service regroupe les paires strIngredientN / strMeasureN en tableau
 // et ignore les entrées vides ("" ou " ").
 export type Ingredient = {
@@ -68,7 +58,9 @@ export type Recipe = {
 
 export type RecipeFilters = {
   query: string;
-  category: RecipeCategory | "all";
+  categories: RecipeCategory[];
+  // Pays d'origine (strArea de l'API), null = tous les pays
+  origin: string | null;
 };
 
 function normalize(text: string): string {
@@ -80,7 +72,14 @@ function normalize(text: string): string {
 }
 
 export function matchesFilters(recipe: Recipe, filters: RecipeFilters): boolean {
-  if (filters.category !== "all" && recipe.category !== filters.category) {
+  if (
+    filters.categories.length > 0 &&
+    !filters.categories.includes(recipe.category)
+  ) {
+    return false;
+  }
+
+  if (filters.origin !== null && recipe.origin !== filters.origin) {
     return false;
   }
 

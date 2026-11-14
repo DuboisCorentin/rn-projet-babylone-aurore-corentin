@@ -3,8 +3,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Tabs } from "expo-router/js-tabs";
 
-const ACTIVE = "#ffa44f";
-const INACTIVE = "#8C90B4";
+import { COLORS } from "@/theme/colors";
+
+const ACTIVE = COLORS.orange;
+const INACTIVE = COLORS.grey;
 
 export default function TabsLayout() {
   return (
@@ -30,10 +32,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="favorites"
         options={{
-          title: "Favoris",
+          title: "Favorites",
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
-              name="heart-outline"
+              name="heart"
               size={size}
               color={focused ? ACTIVE : INACTIVE}
             />
@@ -58,8 +60,8 @@ export default function TabsLayout() {
         options={{
           title: "My Account",
           tabBarIcon: ({ focused, size }) => (
-            <FontAwesome
-              name="user-circle"
+            <Ionicons
+              name="person"
               size={size}
               color={focused ? ACTIVE : INACTIVE}
             />

@@ -24,7 +24,7 @@ export function useRecipes() {
         if (!cancelled)
           setState({
             status: "error",
-            message: "Échec du chargement des recettes",
+            message: "Failed to load recipes",
           });
       });
     return () => {
