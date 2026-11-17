@@ -8,10 +8,13 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 export default function RecipePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const state = useRecipe(id);
+  const { state, reload } = useRecipe(id);
 
   if (state.status === "loading") return <StateMessage variant="loading" />;
-  if (state.status === "error") return <StateMessage variant="loading" />;
+  if (state.status === "error")
+    return (
+      <StateMessage variant="error" message={state.message} onRetry={reload} />
+    );
   return <RecipeDetails recipe={state.recipe} />;
 }
 

@@ -10,6 +10,7 @@ export type RecipeState =
 
 export function useRecipe(id: string) {
   const [state, setState] = useState<RecipeState>({status: "loading",});
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -24,7 +25,12 @@ export function useRecipe(id: string) {
     return () => {
         cancelled = true;
     };
-  }, [id]);
+  }, [id, attempt]); // useEffect s'effectue au démarrage + avec l'id ou le reload
 
-  return state;
+  const reload = () => {
+    setState({ status: "loading" });
+    setAttempt((n) => n + 1);
+  };
+
+  return {state, reload};
 }
