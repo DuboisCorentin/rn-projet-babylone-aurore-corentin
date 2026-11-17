@@ -1,4 +1,4 @@
-import { Ingredient, Recipe, RECIPE_CATEGORY_LABELS, RecipeCategory,} from "@/models/recipe";
+import { Ingredient, Recipe, RECIPE_CATEGORY_LABELS, RecipeCategory, } from "@/models/recipe";
 
 const BASE_URL = "https://www.themealdb.com/api/json/v1/1";
 const RECIPES_URL = `${BASE_URL}/search.php?s=`;
@@ -88,6 +88,11 @@ export async function fetchRecipes(): Promise<Recipe[]> {
     throw new Error(`Erreur HTTP ${response.status}`);
   const data: MealsResponse = await response.json();
   return (data.meals ?? []).map(toRecipe);
+}
+
+export async function fetchSingleRecipe(id:string): Promise<Recipe | undefined> {
+  const recipes = await fetchRecipes();
+  return recipes.find((recipe) => recipe.id === id); // Return uniquement la recette qui correspond à l'id donné en paramètres. 
 }
 
 
