@@ -10,11 +10,16 @@ type RecipeCardProps = {
   isFavorite: boolean;
   onToggleFavorite: (recipe: Recipe) => void;
   // TODO : action au toucher de la carte (ex. ouvrir le détail)
-  onPress?: (recipe: Recipe) => void;
+  onPress?: (id: string) => void;
 };
 
 // carte d'une recette (photo, catégorie, titre, infos)
-export function RecipeCard({ recipe, isFavorite, onToggleFavorite, onPress }: RecipeCardProps) {
+export function RecipeCard({
+  recipe,
+  isFavorite,
+  onToggleFavorite,
+  onPress,
+}: RecipeCardProps) {
   const details = [
     recipe.origin,
     `${recipe.ingredients.length} ingr.`,
@@ -28,7 +33,7 @@ export function RecipeCard({ recipe, isFavorite, onToggleFavorite, onPress }: Re
   return (
     <View>
       <Pressable
-        onPress={() => onPress?.(recipe)}
+        onPress={() => onPress?.(recipe.id)}
         style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
         accessibilityRole="button"
         accessibilityLabel={recipe.title}

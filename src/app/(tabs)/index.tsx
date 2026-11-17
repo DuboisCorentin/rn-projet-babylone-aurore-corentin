@@ -12,6 +12,7 @@ import { useRecipes } from "@/hooks/use-recipes";
 
 import { Recipe } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
+import { useRouter } from "expo-router";
 
 const NO_RECIPES: Recipe[] = [];
 
@@ -22,6 +23,10 @@ export default function CatalogScreen() {
   const { isFavorite, toggleFavorite } = useFavorites();
   const columns = useColumns();
   const areas = useAreas();
+  const router = useRouter();
+
+  const openRecipe = (id: string) =>
+    router.push({ pathname: "/recipes/[id]", params: { id } });
 
   if (state.status === "loading") {
     return <StateMessage variant="loading" />;
@@ -70,6 +75,7 @@ export default function CatalogScreen() {
               recipe={item}
               isFavorite={isFavorite(item.id)}
               onToggleFavorite={toggleFavorite}
+              onPress={openRecipe}
             />
           </View>
         )}
