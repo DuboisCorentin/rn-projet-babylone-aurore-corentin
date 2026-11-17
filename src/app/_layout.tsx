@@ -26,7 +26,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerTransparent: false }}>
         <Stack.Screen
           name="(tabs)"
-          options={{ headerShown: false, title: "Séjours" }}
+          options={{ headerShown: false, title: "Recettes" }}
         />
       </Stack>
     </FavoritesProvider>
