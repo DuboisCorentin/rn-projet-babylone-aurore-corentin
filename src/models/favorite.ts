@@ -1,4 +1,9 @@
-import { Recipe, RecipeCategory } from "@/models/recipe";
+import {
+  Recipe,
+  RECIPE_CATEGORIES,
+  RECIPE_CATEGORY_LABELS,
+  RecipeCategory,
+} from "@/models/recipe";
 
 export type Favorite = {
   recipeId: string;
@@ -17,4 +22,23 @@ export function createFavorite(recipe: Recipe): Favorite {
     category: recipe.category,
     addedAt: Date.now(),
   };
+}
+
+export type FavoriteSection = {
+  title: string;
+  data: Favorite[];
+};
+
+export function groupFavoritesByCategory(favorites: Favorite[]): FavoriteSection[] {
+  const sections: FavoriteSection[] = [];
+
+  for (const category of RECIPE_CATEGORIES) {
+    const data = favorites.filter((favorite) => favorite.category === category);
+
+    if (data.length > 0) {
+      sections.push({ title: RECIPE_CATEGORY_LABELS[category], data });
+    }
+  }
+
+  return sections;
 }
