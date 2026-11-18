@@ -8,7 +8,6 @@ import { COLORS } from "@/theme/colors";
 export default function FavoritesScreen() {
   const { favorites } = useFavorites();
 
-  // les favoris regroupés par catégorie, une section par catégorie
   const sections = groupFavoritesByCategory(favorites);
 
   return (
@@ -18,22 +17,18 @@ export default function FavoritesScreen() {
       sections={sections}
       keyExtractor={(favorite) => favorite.recipeId}
       stickySectionHeadersEnabled={false}
-      // le compteur, tout en haut de la liste
       ListHeaderComponent={<FavoritesCount />}
-      // le message affiché quand il n'y a aucun favori
       ListEmptyComponent={
         <Text style={styles.empty}>
           {"il n'y a pas de favori pour le moment"}
         </Text>
       }
-      // le titre de chaque section : la catégorie et son nombre de favoris
       renderSectionHeader={({ section }) => (
         <Text style={styles.sectionTitle}>
           {section.title}
           <Text style={styles.sectionCount}> {section.data.length}</Text>
         </Text>
       )}
-      // la carte de chaque favori
       renderItem={({ item }) => <FavoriteCard favorite={item} />}
     />
   );

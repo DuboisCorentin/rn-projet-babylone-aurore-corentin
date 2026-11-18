@@ -4,8 +4,6 @@ import { Favorite } from "@/models/favorite";
 import { RECIPE_CATEGORY_LABELS } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
 
-// la carte d'un favori : la photo, la catégorie et le titre de la recette
-
 export function FavoriteCard({ favorite }: { favorite: Favorite }) {
   return (
     <View style={styles.card}>
@@ -15,7 +13,6 @@ export function FavoriteCard({ favorite }: { favorite: Favorite }) {
         contentFit="cover"
       />
 
-      {/* le dégradé sombre qui rend le texte lisible sur la photo */}
       <View style={styles.gradient} />
 
       <View style={styles.content}>

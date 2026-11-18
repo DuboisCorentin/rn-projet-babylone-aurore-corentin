@@ -24,15 +24,10 @@ export function createFavorite(recipe: Recipe): Favorite {
   };
 }
 
-// une section de la SectionList : un titre de catégorie et ses favoris
-
 export type FavoriteSection = {
   title: string;
   data: Favorite[];
 };
-
-// regroupe les favoris par catégorie, dans l'ordre des catégories du catalogue
-// une catégorie sans favori ne donne pas de section
 
 export function groupFavoritesByCategory(favorites: Favorite[]): FavoriteSection[] {
   const sections: FavoriteSection[] = [];
