@@ -1,4 +1,5 @@
 import { AppUser } from "@/models/user";
+import { FirebaseError } from "firebase/app";
 import { User, createUserWithEmailAndPassword, signOut as firebaseSignOut, onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "./firebase";
 
@@ -29,5 +30,27 @@ export async function signOut() {
     await firebaseSignOut(auth); // fonction signOut qui existe déjà avec Firebase pour se déconnecter
 }
 
+/*
+Fonction qui retourne un message d'erreur en fonction du code de la Firebase Error
+*/
+export function translateErrorMessage(error: unknown): string {
+    const code = error instanceof FirebaseError ? error.code: ""; // Si error est bien une FirebaseError alors on récupère son code.
 
+    switch (code) {
+        case "auth/invalid-email":
+            return "Email invalide";
+
+        case "auth/invalid-credential":
+            return "Email ou mot de passe incorrect";
+        
+        case "auth/email-already-in-use":
+            return "Un compte utilisant cette adresse email existe déjà";
+
+        case "auth/weak-password":
+            return "Mot de passe trop court: 6 caractères minimum";
+        
+        default:
+            return "Une erreur est survenue";
+    }
+}
 
