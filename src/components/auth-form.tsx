@@ -1,6 +1,6 @@
 import { translateErrorMessage } from "@/services/auth-service";
 import { useState } from "react";
-import { TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 
 type AuthFormProps = {
   submitLabel: string; // le texte du Bouton ("Se connecter" ou "S'inscire")
@@ -15,16 +15,23 @@ export function AuthForm({ submitLabel, onSubmit }: AuthFormProps) {
 
   const submit = async () => {
     setError("");
-    setSending(true);
+    setSending(true); // On met le sending à true pour dire que le form est en train d'etre envoyé
 
     try {
       await onSubmit(email.trim(), password);
     } catch (err) {
       setError(translateErrorMessage(err));
     } finally {
-      setSending(false); // dans le finally pour que le form ne se bloque jamais en train de charger à l'infini
+      setSending(false); // on remet le sending à false dans le finally pour que le form ne se bloque jamais en train de charger à l'infini
     }
   };
+
+  // SI il y a une erreur alors on va l'afficher dans un Text qu'on stocke dans displayError pour l'afficher plus tard
+  // car on ne peut pas mettre de if dans le JSX
+  let displayError = null;
+  if (error !== "") {
+    displayError = <Text>{error}</Text>;
+  }
 
   return (
     <View>
@@ -41,6 +48,11 @@ export function AuthForm({ submitLabel, onSubmit }: AuthFormProps) {
         onChangeText={setPassword}
         placeholder="Enter your password"
         secureTextEntry={true} // Masque le texte entré dans le champ
+      />
+      {displayError}
+      <Pressable
+        onPress={submit} // on submit le form quand on appuie sur le bouton
+        disabled={sending} // si le sending est à true (donc quand on appuie car le setSending(true) est dans le submit) alors on disable le bouton
       />
     </View>
   );
