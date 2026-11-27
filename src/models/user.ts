@@ -8,5 +8,5 @@ export type AppUser = {
 export type UserProfile = {
     firstname: string;
     lastname: string;
-    createdAt: Timestamp
+    createdAt: Timestamp;
 }
