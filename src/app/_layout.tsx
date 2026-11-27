@@ -4,6 +4,7 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 
+import { AuthProvider } from "@/context/auth-context";
 import { FavoritesProvider } from "@/context/use-favorites-context";
 
 export const unstable_settings = { anchor: "(tabs)" };
@@ -22,13 +23,15 @@ export default function RootLayout() {
   }
 
   return (
-    <FavoritesProvider>
-      <Stack screenOptions={{ headerTransparent: false }}>
-        <Stack.Screen
-          name="(tabs)"
-          options={{ headerShown: false, title: "Recettes" }}
-        />
-      </Stack>
-    </FavoritesProvider>
+    <AuthProvider>
+      <FavoritesProvider>
+        <Stack screenOptions={{ headerTransparent: false }}>
+          <Stack.Screen
+            name="(tabs)"
+            options={{ headerShown: false, title: "Recettes" }}
+          />
+        </Stack>
+      </FavoritesProvider>
+    </AuthProvider>
   );
 }
