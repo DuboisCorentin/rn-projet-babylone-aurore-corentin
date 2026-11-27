@@ -5,24 +5,36 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 type AuthFormProps = {
   submitLabel: string; // le texte du Bouton ("Se connecter" ou "S'inscire")
-  onSubmit: (email: string, password: string) => Promise<void>; // la fonction que l'on va appeler (signIn ou signUp) en fonction du submitLabel
+  onSubmit: (
+    email: string,
+    password: string,
+    firstname: string,
+    lastname: string,
+  ) => Promise<void>; // la fonction que l'on va appeler (signIn ou signUp) en fonction du submitLabel
+  showNameFields: boolean; // est ce qu'on doit afficher les champs "First Name" et "Last Name" ? (différent pour signup et signin)
 };
 
-export function AuthForm({ submitLabel, onSubmit }: AuthFormProps) {
+export function AuthForm({
+  submitLabel,
+  onSubmit,
+  showNameFields,
+}: AuthFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [firstname, setFirstName] = useState("");
+  const [lastname, setLastName] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const [focusedField, setFocusedField] = useState<"email" | "password" | null>(
-    null,
-  ); // Le champ qui a le focus, pour mettre sa bordure en orange
+  const [focusedField, setFocusedField] = useState<
+    "email" | "password" | "firstname" | "lastname" | null
+  >(null); // Le champ qui a le focus, pour mettre sa bordure en orange
 
   const submit = async () => {
     setError("");
     setSending(true); // On met le sending à true pour dire que le form est en train d'etre envoyé
 
     try {
-      await onSubmit(email.trim(), password);
+      await onSubmit(email.trim(), password, firstname, lastname.trim()); // on appelle la fonction (soit signIn soit signUp)
     } catch (err) {
       setError(translateErrorMessage(err));
     } finally {
@@ -37,20 +49,68 @@ export function AuthForm({ submitLabel, onSubmit }: AuthFormProps) {
     displayError = <Text style={styles.error}>{error}</Text>;
   }
 
+  let displayFirstNameField = null;
+  let displayLastNameField = null;
+  if (showNameFields) {
+    displayFirstNameField = (
+      <View style={styles.field}>
+        <Text style={styles.label}>First Name</Text>
+        <TextInput
+          style={[
+            styles.input,
+            focusedField === "firstname" && styles.inputFocused, // si le setFocusedField a été appelé pour "firstname", alors on applique le style focused à cet élément
+          ]}
+          value={firstname}
+          onChangeText={setFirstName}
+          onFocus={() => setFocusedField("firstname")}
+          onBlur={() => setFocusedField(null)}
+          placeholder="First Name"
+          placeholderTextColor={COLORS.greyLight}
+          keyboardType="default"
+          autoCapitalize="words"
+          autoComplete="name-given"
+        />
+      </View>
+    );
+
+    displayLastNameField = (
+      <View style={styles.field}>
+        <Text style={styles.label}>Last Name</Text>
+        <TextInput
+          style={[
+            styles.input,
+            focusedField === "lastname" && styles.inputFocused, // si le setFocusedField a été appelé pour "lastname", alors on applique le style focused à cet élément
+          ]}
+          value={lastname}
+          onChangeText={setLastName}
+          onFocus={() => setFocusedField("lastname")}
+          onBlur={() => setFocusedField(null)}
+          placeholder="Last Name"
+          placeholderTextColor={COLORS.greyLight}
+          keyboardType="default"
+          autoCapitalize="words"
+          autoComplete="name-family"
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.form}>
       <View style={styles.field}>
+        {displayFirstNameField}
+        {displayLastNameField}
         <Text style={styles.label}>E-mail</Text>
         <TextInput
           style={[
             styles.input,
-            focusedField === "email" && styles.inputFocused,
+            focusedField === "email" && styles.inputFocused, // si le setFocusedField a été appelé pour "email", alors on applique le style focused à cet élément
           ]}
           value={email}
           onChangeText={setEmail}
           onFocus={() => setFocusedField("email")}
           onBlur={() => setFocusedField(null)}
-          placeholder="vous@exemple.fr"
+          placeholder="email@address.com"
           placeholderTextColor={COLORS.greyLight}
           keyboardType="email-address" // le clavier du téléphone passe en mode email (donc @, .com etc en evidence)
           autoCapitalize="none" // pas de majuscule automatique pour la première lettre écrite

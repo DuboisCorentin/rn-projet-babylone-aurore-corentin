@@ -1,7 +1,8 @@
 import { AppUser } from "@/models/user";
 import { FirebaseError } from "firebase/app";
 import { User, createUserWithEmailAndPassword, signOut as firebaseSignOut, onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "./firebase";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { auth, db } from "./firebase";
 
 
 function toAppUser(user: User): AppUser {
@@ -18,8 +19,15 @@ export function subscribeToAuth(
     onChange(user ? toAppUser(user) : null),
 )};
 
-export async function signUp(email: string, password: string) {
-    await createUserWithEmailAndPassword(auth, email, password); // fonction déjà existance avec Firebase pour créer un compte
+export async function signUp(email: string, password: string, firstname: string, lastname: string) {
+    const userCreated = await createUserWithEmailAndPassword(auth, email, password); // fonction déjà existance avec Firebase pour créer un compte
+    // userCreated contient l'utilisateur qu'on vient de créer dans Firebase, pour ensuite lui ajouter un document relié pour stocker son nom et prénom
+    await setDoc(doc(db, "users", userCreated.user.uid), {
+        firstname: firstname,
+        lastname: lastname,
+        createdAt: serverTimestamp()
+    });
+
 }
 
 export async function signIn(email: string, password: string ) {

@@ -10,7 +10,11 @@ export default function SignInScreen() {
       {
         // On appelle notre component avec le texte à afficher sur le bouton submit dans submitLabel, et la fonction a appeler à l'appui sur le bouton
       }
-      <AuthForm submitLabel="Se connecter" onSubmit={signIn} />
+      <AuthForm
+        submitLabel="Se connecter"
+        onSubmit={signIn} // on appelle la fonction signIn du service
+        showNameFields={false} // on ne veut pas afficher les champs noms et prenom pour la connexion
+      />
       {
         // On ajoute un Link pour rediriger vers la page de signUp
       }
