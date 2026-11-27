@@ -26,12 +26,7 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <FavoritesProvider>
-        <Stack screenOptions={{ headerTransparent: false }}>
-          <Stack.Screen
-            name="(tabs)"
-            options={{ headerShown: false, title: "Recettes" }}
-          />
-        </Stack>
+        <RootStack />
       </FavoritesProvider>
     </AuthProvider>
   );

@@ -9,7 +9,7 @@ export default function AccountPage() {
     <View style={styles.container}>
       <Text>My Account</Text>
       <Text>
-        {profile?.firstname} {profile?.lastname}
+        NOM : {profile?.firstname} {profile?.lastname}
       </Text>
       <Text>Email : {user?.useremail}</Text>
     </View>
