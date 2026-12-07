@@ -29,18 +29,32 @@ export function AuthForm({
     "email" | "password" | "firstname" | "lastname" | null
   >(null); // Le champ qui a le focus, pour mettre sa bordure en orange
 
+  // -------------------- FONCTION SUBMIT ----------------------------
   const submit = async () => {
     setError(""); // On efface l'ancienne erreur
+
+    if (showNameFields) {
+      if (firstname.trim() === "") {
+        setError("First Name can't be empty");
+        return;
+      }
+      if (lastname.trim() === "") {
+        setError("Last Name can't be empty");
+        return;
+      }
+    }
+
     setSending(true); // On met le sending à true pour dire que le form est en train d'etre envoyé
 
     try {
-      await onSubmit(email.trim(), password, firstname, lastname.trim()); // on appelle la fonction (soit signIn soit signUp)
+      await onSubmit(email.trim(), password, firstname.trim(), lastname.trim()); // on appelle la fonction (soit signIn soit signUp)
     } catch (err) {
       setError(translateErrorMessage(err));
     } finally {
       setSending(false); // on remet le sending à false dans le finally pour que le form ne se bloque jamais en train de charger à l'infini
     }
   };
+  // -----------------------------------------------------------------------
 
   // SI il y a une erreur alors on va l'afficher dans un Text qu'on stocke dans displayError pour l'afficher plus tard
   // car on ne peut pas mettre de if dans le JSX
