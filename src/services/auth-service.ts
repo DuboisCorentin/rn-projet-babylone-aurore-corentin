@@ -65,22 +65,22 @@ export function translateErrorMessage(error: unknown): string {
 
     switch (code) {
         case "auth/invalid-email":
-            return "Email invalide";
+            return "Invalid email";
 
         case "auth/invalid-credential":
-            return "Email ou mot de passe incorrect";
+            return "Incorrect email or password";
         
         case "auth/email-already-in-use":
-            return "Un compte utilisant cette adresse email existe déjà";
+            return "There is already an account with this email";
 
         case "auth/weak-password":
-            return "Mot de passe trop court: 6 caractères minimum";
+            return "Weak password: 6 characters minimum";
 
         case "auth/requires-recent-login":
-            return "Reconnectez-vous puis réessayer";
+            return "Sign in then try again";
         
         default:
-            return "Une erreur est survenue";
+            return "An error has occured";
     }
 }
 

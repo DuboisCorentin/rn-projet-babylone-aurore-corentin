@@ -1,28 +1,97 @@
 import { InfoRow } from "@/components/info-row";
 import { useAuth } from "@/hooks/use-auth";
 import { useUser } from "@/hooks/use-user";
-import { signOut } from "@/services/auth-service";
+import {
+  deleteAccount,
+  signOut,
+  translateErrorMessage,
+} from "@/services/auth-service";
 import { COLORS } from "@/theme/colors";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 export default function AccountPage() {
   const { user } = useAuth();
   const profile = useUser(user?.userid);
+
+  const [confirming, setConfirming] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const handleDelete = async () => {
+    setError("");
+    setSending(true);
+    try {
+      await deleteAccount(password);
+    } catch (err) {
+      setError(translateErrorMessage(err));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const cancelDelete = () => {
+    setConfirming(false);
+    setPassword("");
+    setError("");
+  };
+
+  let deleteSection = null;
+
+  if (!confirming) {
+    deleteSection = (
+      <Pressable
+        style={({ pressed }) => [
+          styles.buttonDelete,
+          pressed && styles.buttonDeletePressed,
+        ]}
+        onPress={() => setConfirming(true)}
+      >
+        <Text style={styles.buttonDeleteText}>Delete my account</Text>
+      </Pressable>
+    );
+  } else {
+    deleteSection = (
+      <View style={styles.deleteConfirm}>
+        <Text style={styles.deleteWarning}>
+          This action is permanent. Enter your password to confirm.
+        </Text>
+        <TextInput
+          style={styles.input}
+          value={password}
+          onChangeText={setPassword}
+          placeholder="Password"
+          placeholderTextColor={COLORS.greyLight}
+          secureTextEntry={true}
+          autoCapitalize="none"
+        />
+        {error !== "" && <Text style={styles.error}>{error}</Text>}
+        <Pressable
+          style={({ pressed }) => [
+            styles.buttonDelete,
+            pressed && styles.buttonDeletePressed,
+            sending && styles.buttonDisabled,
+          ]}
+          onPress={handleDelete}
+          disabled={sending}
+        >
+          <Text style={styles.buttonDeleteText}>Confirm deletion</Text>
+        </Pressable>
+        <Pressable onPress={cancelDelete} disabled={sending}>
+          <Text style={styles.cancelText}>Cancel</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.infosTitle}>My information</Text>
       <InfoRow label="First Name" value={profile?.firstname ?? ""} />
       <InfoRow label="Last Name" value={profile?.lastname ?? ""} />
       <InfoRow label="E-mail" value={user?.useremail ?? ""} />
-      <Pressable
-        // "pressed" vaut true tant que le doigt est sur le bouton
-        style={({ pressed }) => [
-          styles.buttonDelete,
-          pressed && styles.buttonDeletePressed,
-        ]}
-      >
-        <Text style={styles.buttonDeleteText}>Delete my account</Text>
-      </Pressable>
+      {deleteSection}
       <Pressable
         // "pressed" vaut true tant que le doigt est sur le bouton
         style={({ pressed }) => [
@@ -82,5 +151,36 @@ const styles = StyleSheet.create({
     color: COLORS.red,
     fontSize: 15,
     fontWeight: "500",
+  },
+  deleteConfirm: {
+    marginTop: 20,
+    gap: 10, // espace entre chaque élément de la confirmation
+  },
+  deleteWarning: {
+    fontSize: 13,
+    color: COLORS.greyDark,
+  },
+  input: {
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    borderWidth: 1.5,
+    borderColor: COLORS.line,
+    borderRadius: 12,
+    fontSize: 15,
+    color: COLORS.ink,
+    backgroundColor: COLORS.white,
+  },
+  error: {
+    fontSize: 13,
+    color: COLORS.red,
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  cancelText: {
+    fontSize: 14,
+    color: COLORS.grey,
+    textAlign: "center",
+    paddingVertical: 6,
   },
 });
