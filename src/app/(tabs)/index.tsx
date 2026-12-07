@@ -5,10 +5,12 @@ import { RecipeFiltersBar } from "@/components/recipe-filters-bar";
 import { StateMessage } from "@/components/state-message";
 
 import { useAreas } from "@/hooks/use-areas";
+import { useAuth } from "@/hooks/use-auth";
 import { useColumns } from "@/hooks/use-columns";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useRecipeFilters } from "@/hooks/use-recipe-filters";
 import { useRecipes } from "@/hooks/use-recipes";
+import { useUser } from "@/hooks/use-user";
 
 import { Recipe } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
@@ -24,6 +26,8 @@ export default function CatalogScreen() {
   const columns = useColumns();
   const areas = useAreas();
   const router = useRouter();
+  const { user } = useAuth();
+  const profile = useUser(user?.userid);
 
   const openRecipe = (id: string) =>
     router.push({ pathname: "/recipes/[id]", params: { id } });
@@ -56,7 +60,9 @@ export default function CatalogScreen() {
           <View style={styles.header}>
             <View style={styles.headingRow}>
               <Text style={styles.heading}>
-                Hello [firstname],{"\n"}what are we cooking tonight?
+                {/* Tant que le profil n'est pas chargé, on affiche juste "Hello," */}
+                Hello{profile ? ` ${profile.firstname}` : ""},{"\n"}what are we
+                cooking tonight?
               </Text>
             </View>
             <RecipeFiltersBar

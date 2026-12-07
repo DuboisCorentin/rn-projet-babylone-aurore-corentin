@@ -1,7 +1,7 @@
 import { AppUser } from "@/models/user";
 import { FirebaseError } from "firebase/app";
-import { User, createUserWithEmailAndPassword, signOut as firebaseSignOut, onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { EmailAuthProvider, User, createUserWithEmailAndPassword, deleteUser, signOut as firebaseSignOut, onAuthStateChanged, reauthenticateWithCredential, signInWithEmailAndPassword } from "firebase/auth";
+import { deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, db } from "./firebase";
 
 
@@ -38,6 +38,25 @@ export async function signOut() {
     await firebaseSignOut(auth); // fonction signOut qui existe déjà avec Firebase pour se déconnecter
 }
 
+export async function deleteAccount(password: string) {
+    const user = auth.currentUser; // on recupere l'user actuel
+
+    if (!user || !user.email) { // si le user est vide
+        throw new Error("Aucun utilisateur connecté")
+    }
+
+    // il faut que l'user rentre son password avant de pouvoir supprimer son compte
+    const credentials = EmailAuthProvider.credential(user.email, password);
+    await reauthenticateWithCredential(user, credentials);
+
+    // tant que l'user est toujours connecté on supprime le document associé à l'user
+    // car si on supprime le compte, la base firestore va nous refuser l'accès 
+    await deleteDoc(doc(db, "users", user.uid));
+
+    // ici on delete le compte
+    await deleteUser(user);
+}
+
 /*
 Fonction qui retourne un message d'erreur en fonction du code de la Firebase Error
 */
@@ -46,19 +65,22 @@ export function translateErrorMessage(error: unknown): string {
 
     switch (code) {
         case "auth/invalid-email":
-            return "Email invalide";
+            return "Invalid email";
 
         case "auth/invalid-credential":
-            return "Email ou mot de passe incorrect";
+            return "Incorrect email or password";
         
         case "auth/email-already-in-use":
-            return "Un compte utilisant cette adresse email existe déjà";
+            return "There is already an account with this email";
 
         case "auth/weak-password":
-            return "Mot de passe trop court: 6 caractères minimum";
+            return "Weak password: 6 characters minimum";
+
+        case "auth/requires-recent-login":
+            return "Sign in then try again";
         
         default:
-            return "Une erreur est survenue";
+            return "An error has occured";
     }
 }
 
