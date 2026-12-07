@@ -1,6 +1,7 @@
 import { InfoRow } from "@/components/info-row";
 import { useAuth } from "@/hooks/use-auth";
 import { useUser } from "@/hooks/use-user";
+import { signOut } from "@/services/auth-service";
 import { COLORS } from "@/theme/colors";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -28,6 +29,7 @@ export default function AccountPage() {
           styles.buttonDisconnect,
           pressed && styles.buttonDisconnectPressed,
         ]}
+        onPress={signOut}
       >
         <Text style={styles.buttonDisconnectText}>Disconnect</Text>
       </Pressable>
