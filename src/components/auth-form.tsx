@@ -30,7 +30,7 @@ export function AuthForm({
   >(null); // Le champ qui a le focus, pour mettre sa bordure en orange
 
   const submit = async () => {
-    setError("");
+    setError(""); // On efface l'ancienne erreur
     setSending(true); // On met le sending à true pour dire que le form est en train d'etre envoyé
 
     try {
