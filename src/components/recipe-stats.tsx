@@ -14,11 +14,13 @@ export function RecipeStats({
 }: RecipeStatsProps) {
   return (
     <View style={styles.stats}>
-      <StatItem label="Origin" value={origin ?? "—"} />
+      {/* La colonne Origin n'est affichée que si la recette a une origine */}
+      {/* ternaire et pas && : si origin valait "", && renverrait "" hors d'un <Text> et ferait planter React Native */}
+      {origin ? <StatItem label="Origin" value={origin} /> : null}
       <StatItem
         label="Ingredients"
         value={String(ingredientsCount)} // value attend du texte : on convertit le nombre en string
-        withSeparator
+        withSeparator={!!origin} // trait à gauche seulement s'il y a une colonne Origin avant
       />
       <StatItem label="Steps" value={String(stepsCount)} withSeparator />
     </View>
