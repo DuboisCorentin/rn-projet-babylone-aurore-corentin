@@ -1,10 +1,10 @@
 import { StateMessage } from "@/components/state-message";
 import { useRecipe } from "@/hooks/use-recipe";
-import { Recipe } from "@/models/recipe";
+import { Recipe, RECIPE_CATEGORY_LABELS } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 export default function RecipePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -29,8 +29,18 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
         transition={200} // fondu de 200 ms quand l'image arrive
         accessibilityIgnoresInvertColors
       />
+      <View style={styles.tags}>
+        <Text style={[styles.tag, styles.categoryTag]}>
+          {RECIPE_CATEGORY_LABELS[recipe.category]}
+        </Text>
+        {/*si tags est undefined on appelle pas .map*/}
+        {recipe.tags?.map((tag) => (
+          <Text key={tag} style={styles.tag}>
+            {tag}
+          </Text>
+        ))}
+      </View>
 
-      {/* --- Pas encore stylé : on s'en occupe dans les prochaines étapes --- */}
       <Text>{recipe.origin}</Text>
 
       {recipe.ingredients.map((ingredient, index) => (
@@ -67,5 +77,24 @@ const styles = StyleSheet.create({
     aspectRatio: 4 / 3,
     borderRadius: 18,
     backgroundColor: COLORS.background, // quand l'image n'est pas encore chargée comme ça on a un fond gris
+  },
+  tags: {
+    flexDirection: "row",
+    flexWrap: "wrap", // quand y'en a trop pour tenir sur une ligne, on passe à la ligne suivante
+    gap: 8,
+  },
+  tag: {
+    paddingVertical: 5,
+    paddingHorizontal: 11,
+    borderRadius: 999,
+    overflow: "hidden", // pour masquer le texte si jamais il dépasse
+    backgroundColor: COLORS.background,
+    color: COLORS.greyDark,
+    fontSize: 12,
+  },
+  categoryTag: {
+    backgroundColor: COLORS.orange,
+    color: COLORS.white,
+    fontWeight: "600",
   },
 });
