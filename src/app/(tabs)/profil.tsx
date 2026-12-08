@@ -16,25 +16,25 @@ export default function AccountPage() {
 
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [sending, setSending] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleteSending, setDeleteSending] = useState(false);
 
   const handleDelete = async () => {
-    setError("");
-    setSending(true);
+    setDeleteError("");
+    setDeleteSending(true);
     try {
       await deleteAccount(password);
     } catch (err) {
-      setError(translateErrorMessage(err));
+      setDeleteError(translateErrorMessage(err));
     } finally {
-      setSending(false);
+      setDeleteSending(false);
     }
   };
 
   const cancelDelete = () => {
     setConfirming(false);
     setPassword("");
-    setError("");
+    setDeleteError("");
   };
 
   let deleteSection = null;
@@ -66,19 +66,19 @@ export default function AccountPage() {
           secureTextEntry={true}
           autoCapitalize="none"
         />
-        {error !== "" && <Text style={styles.error}>{error}</Text>}
+        {deleteError !== "" && <Text style={styles.error}>{deleteError}</Text>}
         <Pressable
           style={({ pressed }) => [
             styles.buttonDelete,
             pressed && styles.buttonDeletePressed,
-            sending && styles.buttonDisabled,
+            deleteSending && styles.buttonDisabled,
           ]}
           onPress={handleDelete}
-          disabled={sending}
+          disabled={deleteSending}
         >
           <Text style={styles.buttonDeleteText}>Confirm deletion</Text>
         </Pressable>
-        <Pressable onPress={cancelDelete} disabled={sending}>
+        <Pressable onPress={cancelDelete} disabled={deleteSending}>
           <Text style={styles.cancelText}>Cancel</Text>
         </Pressable>
       </View>
