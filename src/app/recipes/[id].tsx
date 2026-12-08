@@ -1,3 +1,4 @@
+import { RecipeStats } from "@/components/recipe-stats";
 import { StateMessage } from "@/components/state-message";
 import { useRecipe } from "@/hooks/use-recipe";
 import { Recipe, RECIPE_CATEGORY_LABELS } from "@/models/recipe";
@@ -19,9 +20,7 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: recipe.title }} />
-
       <Text style={styles.title}>{recipe.title}</Text>
-
       <Image
         source={recipe.imageUrl}
         style={styles.image}
@@ -41,7 +40,11 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
         ))}
       </View>
 
-      <Text>{recipe.origin}</Text>
+      <RecipeStats
+        origin={recipe.origin}
+        ingredientsCount={recipe.ingredients.length}
+        stepsCount={recipe.steps.length}
+      ></RecipeStats>
 
       {recipe.ingredients.map((ingredient, index) => (
         <Text key={index}>
@@ -49,7 +52,6 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
           {ingredient.name}
         </Text>
       ))}
-
       {recipe.steps.map((step, index) => (
         <Text key={index}>{`${index + 1} ${step}`}</Text>
       ))}
