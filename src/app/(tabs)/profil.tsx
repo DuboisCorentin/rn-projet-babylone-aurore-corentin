@@ -6,6 +6,7 @@ import {
   signOut,
   translateErrorMessage,
 } from "@/services/auth-service";
+import { updateUserProfile } from "@/services/user-service";
 import { COLORS } from "@/theme/colors";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -18,6 +19,12 @@ export default function AccountPage() {
   const [password, setPassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [deleteSending, setDeleteSending] = useState(false);
+
+  const [editing, setEditing] = useState(false);
+  const [updateFirstName, setUpdateFirstName] = useState("");
+  const [updateLastName, setUpdateLastName] = useState("");
+  const [updateError, setUpdateError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const handleDelete = async () => {
     setDeleteError("");
@@ -35,6 +42,48 @@ export default function AccountPage() {
     setConfirming(false);
     setPassword("");
     setDeleteError("");
+  };
+
+  const startUpdate = () => {
+    setUpdateError("");
+    setEditing(true);
+    setUpdateFirstName(profile?.firstname ?? "");
+    setUpdateLastName(profile?.lastname ?? "");
+  };
+
+  const cancelUpdate = () => {
+    setUpdateError("");
+    setEditing(false);
+  };
+
+  const handleSaveUpdate = async () => {
+    setUpdateError("");
+
+    if (!user) {
+      return; // pas d'utilisateur connecté
+    }
+    if (updateFirstName.trim() === "") {
+      setUpdateError("First name can't be empty");
+      return;
+    }
+    if (updateLastName.trim() === "") {
+      setUpdateError("Last name can't be empty");
+      return;
+    }
+
+    setSaving(true); // l'update des infos commence
+    try {
+      await updateUserProfile(
+        user.userid,
+        updateFirstName.trim(),
+        updateLastName.trim(),
+      );
+      // onSnapshot (dans useUser) reçoit la modif pour faire la mise à jour des infos
+      setEditing(false); // on retire les champs d'editing
+    } catch (err) {
+      setUpdateError(translateErrorMessage(err));
+      setSaving(false);
+    }
   };
 
   let deleteSection = null;

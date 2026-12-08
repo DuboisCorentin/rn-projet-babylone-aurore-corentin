@@ -8,6 +8,6 @@ export function subscribeToUserProfile(userid: string, onChange: (profile: UserP
   });
 }
 
-async function updateUserProfile(userid: string, firstname: string, lastname: string) {
+export async function updateUserProfile(userid: string, firstname: string, lastname: string) {
   await updateDoc(doc(db, "users", userid), { firstname: firstname, lastname: lastname });
 }
