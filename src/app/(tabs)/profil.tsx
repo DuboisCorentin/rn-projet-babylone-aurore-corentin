@@ -136,7 +136,16 @@ export default function AccountPage() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.infosTitle}>My information</Text>
+      <View style={styles.infosHeader}>
+        <Text style={styles.infosTitle}>My information</Text>
+        {/* Le bouton Edit n'est affiché que hors mode édition */}
+        {/* hitSlo permet d'agrandir la hitbox du bouton Edit */}
+        {!editing && (
+          <Pressable onPress={startUpdate} hitSlop={8}>
+            <Text style={styles.editText}>Edit</Text>
+          </Pressable>
+        )}
+      </View>
       <InfoRow label="First Name" value={profile?.firstname ?? ""} />
       <InfoRow label="Last Name" value={profile?.lastname ?? ""} />
       <InfoRow label="E-mail" value={user?.useremail ?? ""} />
@@ -162,14 +171,22 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     backgroundColor: COLORS.white,
   },
-  infosTitle: {
+  infosHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingTop: 40,
+    paddingBottom: 10,
+  },
+  infosTitle: {
     fontSize: 15,
     fontWeight: "700",
     color: COLORS.ink,
-    paddingBottom: 10, // espace entre le titre et le trait de la première InfoRow
   },
-  // Bouton de suppression : même famille que Disconnect, mais plus petit et en rouge plus franc
+  editText: {
+    fontSize: 14,
+    color: COLORS.orange,
+  },
   buttonDelete: {
     marginTop: 20, // espace avec la dernière InfoRow
     paddingVertical: 10, // moins haut que Disconnect (14)
