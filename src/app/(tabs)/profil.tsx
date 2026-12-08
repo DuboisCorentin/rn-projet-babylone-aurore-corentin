@@ -6,6 +6,7 @@ import {
   signOut,
   translateErrorMessage,
 } from "@/services/auth-service";
+import { updateUserProfile } from "@/services/user-service";
 import { COLORS } from "@/theme/colors";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -16,25 +17,74 @@ export default function AccountPage() {
 
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [sending, setSending] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleteSending, setDeleteSending] = useState(false);
+
+  const [editing, setEditing] = useState(false);
+  const [updateFirstName, setUpdateFirstName] = useState("");
+  const [updateLastName, setUpdateLastName] = useState("");
+  const [updateError, setUpdateError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const handleDelete = async () => {
-    setError("");
-    setSending(true);
+    setDeleteError("");
+    setDeleteSending(true);
     try {
       await deleteAccount(password);
     } catch (err) {
-      setError(translateErrorMessage(err));
+      setDeleteError(translateErrorMessage(err));
     } finally {
-      setSending(false);
+      setDeleteSending(false);
     }
   };
 
   const cancelDelete = () => {
     setConfirming(false);
     setPassword("");
-    setError("");
+    setDeleteError("");
+  };
+
+  const startUpdate = () => {
+    setUpdateError("");
+    setEditing(true);
+    setUpdateFirstName(profile?.firstname ?? "");
+    setUpdateLastName(profile?.lastname ?? "");
+  };
+
+  const cancelUpdate = () => {
+    setUpdateError("");
+    setEditing(false);
+  };
+
+  const handleSaveUpdate = async () => {
+    setUpdateError("");
+
+    if (!user) {
+      return; // pas d'utilisateur connecté
+    }
+    if (updateFirstName.trim() === "") {
+      setUpdateError("First name can't be empty");
+      return;
+    }
+    if (updateLastName.trim() === "") {
+      setUpdateError("Last name can't be empty");
+      return;
+    }
+
+    setSaving(true); // l'update des infos commence
+    try {
+      await updateUserProfile(
+        user.userid,
+        updateFirstName.trim(),
+        updateLastName.trim(),
+      );
+      // onSnapshot (dans useUser) reçoit la modif pour faire la mise à jour des infos
+      setEditing(false); // on retire les champs d'editing
+    } catch (err) {
+      setUpdateError(translateErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   let deleteSection = null;
@@ -66,31 +116,108 @@ export default function AccountPage() {
           secureTextEntry={true}
           autoCapitalize="none"
         />
-        {error !== "" && <Text style={styles.error}>{error}</Text>}
+        {deleteError !== "" && <Text style={styles.error}>{deleteError}</Text>}
         <Pressable
           style={({ pressed }) => [
             styles.buttonDelete,
             pressed && styles.buttonDeletePressed,
-            sending && styles.buttonDisabled,
+            deleteSending && styles.buttonDisabled,
           ]}
           onPress={handleDelete}
-          disabled={sending}
+          disabled={deleteSending}
         >
           <Text style={styles.buttonDeleteText}>Confirm deletion</Text>
         </Pressable>
-        <Pressable onPress={cancelDelete} disabled={sending}>
+        <Pressable onPress={cancelDelete} disabled={deleteSending}>
           <Text style={styles.cancelText}>Cancel</Text>
         </Pressable>
       </View>
     );
   }
 
+  let updateSection = null;
+
+  if (!editing) {
+    updateSection = (
+      <View>
+        <InfoRow label="First Name" value={profile?.firstname ?? ""} />
+        <InfoRow label="Last Name" value={profile?.lastname ?? ""} />
+        <InfoRow label="E-mail" value={user?.useremail ?? ""} />
+      </View>
+    );
+  } else {
+    // si editing vaut true
+    updateSection = (
+      <View style={styles.updateForm}>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>First Name</Text>
+          <TextInput
+            style={styles.input}
+            value={updateFirstName}
+            onChangeText={setUpdateFirstName}
+            placeholder="First Name"
+            placeholderTextColor={COLORS.greyLight}
+            autoCapitalize="words"
+            autoComplete="name-given"
+          />
+        </View>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Last Name</Text>
+          <TextInput
+            style={styles.input}
+            value={updateLastName}
+            onChangeText={setUpdateLastName}
+            placeholder="Last Name"
+            placeholderTextColor={COLORS.greyLight}
+            autoCapitalize="words"
+            autoComplete="name-family"
+          />
+        </View>
+        {/* email pas modifiable donc on le laisse en infoRow */}
+        <InfoRow label="E-mail" value={user?.useremail ?? ""} />
+
+        {updateError !== "" && <Text style={styles.error}>{updateError}</Text>}
+
+        <View style={styles.updateButtons}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.buttonCancel,
+              pressed && styles.buttonCancelPressed,
+            ]}
+            onPress={cancelUpdate}
+            disabled={saving}
+          >
+            <Text style={styles.buttonCancelText}>Cancel</Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.buttonSave,
+              pressed && styles.buttonSavePressed,
+              saving && styles.buttonDisabled,
+            ]}
+            onPress={handleSaveUpdate}
+            disabled={saving}
+          >
+            <Text style={styles.buttonSaveText}>Save</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      <Text style={styles.infosTitle}>My information</Text>
-      <InfoRow label="First Name" value={profile?.firstname ?? ""} />
-      <InfoRow label="Last Name" value={profile?.lastname ?? ""} />
-      <InfoRow label="E-mail" value={user?.useremail ?? ""} />
+      <View style={styles.infosHeader}>
+        <Text style={styles.infosTitle}>My information</Text>
+        {/* Le bouton Edit n'est affiché que hors mode édition */}
+        {/* hitSlo permet d'agrandir la hitbox du bouton Edit */}
+        {!editing && (
+          <Pressable onPress={startUpdate} hitSlop={8}>
+            <Text style={styles.editText}>Edit</Text>
+          </Pressable>
+        )}
+      </View>
+      {updateSection}
       {deleteSection}
       <Pressable
         // "pressed" vaut true tant que le doigt est sur le bouton
@@ -113,14 +240,69 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     backgroundColor: COLORS.white,
   },
-  infosTitle: {
+  infosHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingTop: 40,
+    paddingBottom: 10,
+  },
+  infosTitle: {
     fontSize: 15,
     fontWeight: "700",
     color: COLORS.ink,
-    paddingBottom: 10, // espace entre le titre et le trait de la première InfoRow
   },
-  // Bouton de suppression : même famille que Disconnect, mais plus petit et en rouge plus franc
+  editText: {
+    fontSize: 14,
+    color: COLORS.orange,
+  },
+  // ----- Mode édition -----
+  updateForm: {
+    gap: 12, // espace entre chaque champ / bloc
+  },
+  field: {
+    gap: 6, // espace entre le label et le champ
+  },
+  fieldLabel: {
+    fontSize: 12,
+    color: COLORS.grey,
+  },
+  updateButtons: {
+    flexDirection: "row", // Cancel et Save côte à côte
+    gap: 10,
+    paddingTop: 4,
+  },
+  buttonCancel: {
+    flex: 1, // 1 part de la largeur
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    backgroundColor: COLORS.white,
+    alignItems: "center",
+  },
+  buttonCancelPressed: {
+    backgroundColor: COLORS.background,
+  },
+  buttonCancelText: {
+    fontSize: 14,
+    color: COLORS.ink,
+  },
+  buttonSave: {
+    flex: 1.4, // 1,4 part de la largeur : Save est un peu plus large que Cancel
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: COLORS.orange,
+    alignItems: "center",
+  },
+  buttonSavePressed: {
+    backgroundColor: COLORS.orangeDark,
+  },
+  buttonSaveText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: COLORS.white,
+  },
   buttonDelete: {
     marginTop: 20, // espace avec la dernière InfoRow
     paddingVertical: 10, // moins haut que Disconnect (14)
