@@ -82,6 +82,7 @@ export default function AccountPage() {
       setEditing(false); // on retire les champs d'editing
     } catch (err) {
       setUpdateError(translateErrorMessage(err));
+    } finally {
       setSaving(false);
     }
   };
@@ -134,6 +135,76 @@ export default function AccountPage() {
     );
   }
 
+  let updateSection = null;
+
+  if (!editing) {
+    updateSection = (
+      <View>
+        <InfoRow label="First Name" value={profile?.firstname ?? ""} />
+        <InfoRow label="Last Name" value={profile?.lastname ?? ""} />
+        <InfoRow label="E-mail" value={user?.useremail ?? ""} />
+      </View>
+    );
+  } else {
+    // si editing vaut true
+    updateSection = (
+      <View style={styles.updateForm}>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>First Name</Text>
+          <TextInput
+            style={styles.input}
+            value={updateFirstName}
+            onChangeText={setUpdateFirstName}
+            placeholder="First Name"
+            placeholderTextColor={COLORS.greyLight}
+            autoCapitalize="words"
+            autoComplete="name-given"
+          />
+        </View>
+        <View style={styles.field}>
+          <Text style={styles.fieldLabel}>Last Name</Text>
+          <TextInput
+            style={styles.input}
+            value={updateLastName}
+            onChangeText={setUpdateLastName}
+            placeholder="Last Name"
+            placeholderTextColor={COLORS.greyLight}
+            autoCapitalize="words"
+            autoComplete="name-family"
+          />
+        </View>
+        {/* email pas modifiable donc on le laisse en infoRow */}
+        <InfoRow label="E-mail" value={user?.useremail ?? ""} />
+
+        {updateError !== "" && <Text style={styles.error}>{updateError}</Text>}
+
+        <View style={styles.updateButtons}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.buttonCancel,
+              pressed && styles.buttonCancelPressed,
+            ]}
+            onPress={cancelUpdate}
+            disabled={saving}
+          >
+            <Text style={styles.buttonCancelText}>Cancel</Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.buttonSave,
+              pressed && styles.buttonSavePressed,
+              saving && styles.buttonDisabled,
+            ]}
+            onPress={handleSaveUpdate}
+            disabled={saving}
+          >
+            <Text style={styles.buttonSaveText}>Save</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.infosHeader}>
@@ -146,9 +217,7 @@ export default function AccountPage() {
           </Pressable>
         )}
       </View>
-      <InfoRow label="First Name" value={profile?.firstname ?? ""} />
-      <InfoRow label="Last Name" value={profile?.lastname ?? ""} />
-      <InfoRow label="E-mail" value={user?.useremail ?? ""} />
+      {updateSection}
       {deleteSection}
       <Pressable
         // "pressed" vaut true tant que le doigt est sur le bouton
@@ -186,6 +255,53 @@ const styles = StyleSheet.create({
   editText: {
     fontSize: 14,
     color: COLORS.orange,
+  },
+  // ----- Mode édition -----
+  updateForm: {
+    gap: 12, // espace entre chaque champ / bloc
+  },
+  field: {
+    gap: 6, // espace entre le label et le champ
+  },
+  fieldLabel: {
+    fontSize: 12,
+    color: COLORS.grey,
+  },
+  updateButtons: {
+    flexDirection: "row", // Cancel et Save côte à côte
+    gap: 10,
+    paddingTop: 4,
+  },
+  buttonCancel: {
+    flex: 1, // 1 part de la largeur
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    backgroundColor: COLORS.white,
+    alignItems: "center",
+  },
+  buttonCancelPressed: {
+    backgroundColor: COLORS.background,
+  },
+  buttonCancelText: {
+    fontSize: 14,
+    color: COLORS.ink,
+  },
+  buttonSave: {
+    flex: 1.4, // 1,4 part de la largeur : Save est un peu plus large que Cancel
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: COLORS.orange,
+    alignItems: "center",
+  },
+  buttonSavePressed: {
+    backgroundColor: COLORS.orangeDark,
+  },
+  buttonSaveText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: COLORS.white,
   },
   buttonDelete: {
     marginTop: 20, // espace avec la dernière InfoRow
