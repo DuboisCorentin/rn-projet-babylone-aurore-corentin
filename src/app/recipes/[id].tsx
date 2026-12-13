@@ -1,6 +1,7 @@
 import { IngredientsList } from "@/components/ingredients-list";
 import { RecipeStats } from "@/components/recipe-stats";
 import { StateMessage } from "@/components/state-message";
+import { StepsList } from "@/components/steps-list";
 import { useRecipe } from "@/hooks/use-recipe";
 import { Recipe, RECIPE_CATEGORY_LABELS } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
@@ -49,9 +50,7 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
 
       <IngredientsList ingredients={recipe.ingredients} />
 
-      {recipe.steps.map((step, index) => (
-        <Text key={index}>{`${index + 1} ${step}`}</Text>
-      ))}
+      <StepsList steps={recipe.steps} />
     </ScrollView>
   );
 }
