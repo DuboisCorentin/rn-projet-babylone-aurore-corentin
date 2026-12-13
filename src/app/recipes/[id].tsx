@@ -1,6 +1,9 @@
+import { IngredientsList } from "@/components/ingredients-list";
+import { RecipeStats } from "@/components/recipe-stats";
 import { StateMessage } from "@/components/state-message";
+import { StepsList } from "@/components/steps-list";
 import { useRecipe } from "@/hooks/use-recipe";
-import { Recipe } from "@/models/recipe";
+import { Recipe, RECIPE_CATEGORY_LABELS } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
@@ -17,73 +20,79 @@ export default function RecipePage() {
 
 function RecipeDetails({ recipe }: { recipe: Recipe }) {
   return (
-    <ScrollView>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: recipe.title }} />
-      <View style={styles.header}>
-        <Text style={styles.heading}>{recipe.title}</Text>
-        <Image
-          source={recipe.imageUrl}
-          style={styles.image}
-          contentFit="cover"
-          transition={200}
-          accessibilityIgnoresInvertColors
-        />
-        <Text>{recipe.origin}</Text>
-
-        {recipe.ingredients.map((ingredient, index) => (
-          <Text key={index}>
-            {ingredient.measure ? `${ingredient.measure} ` : ""}
-            {ingredient.name}
+      <Text style={styles.title}>{recipe.title}</Text>
+      <Image
+        source={recipe.imageUrl}
+        style={styles.image}
+        contentFit="cover" // l'image remplit tout le cadre (quitte à être rognée) sans être déformée
+        transition={200} // fondu de 200 ms quand l'image arrive
+        accessibilityIgnoresInvertColors
+      />
+      <View style={styles.tags}>
+        <Text style={[styles.tag, styles.categoryTag]}>
+          {RECIPE_CATEGORY_LABELS[recipe.category]}
+        </Text>
+        {/*si tags est undefined on appelle pas .map*/}
+        {recipe.tags?.map((tag) => (
+          <Text key={tag} style={styles.tag}>
+            {tag}
           </Text>
         ))}
-
-        {recipe.steps.map((step, index) => (
-          <Text key={index}>{`${index + 1} ${step}`}</Text>
-        ))}
       </View>
+
+      <RecipeStats
+        origin={recipe.origin}
+        ingredientsCount={recipe.ingredients.length}
+        stepsCount={recipe.steps.length}
+      ></RecipeStats>
+
+      <IngredientsList ingredients={recipe.ingredients} />
+
+      <StepsList steps={recipe.steps} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  image: {
-    width: "100%",
-    aspectRatio: 16 / 9,
-  },
   screen: {
     flex: 1,
     backgroundColor: COLORS.white,
   },
-  list: {
-    flex: 1,
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 40,
+    gap: 18,
   },
-  container: {
-    width: "100%",
-    maxWidth: 1100,
-    alignSelf: "center",
-    padding: 8,
-  },
-  header: {
-    gap: 16,
-    padding: 8,
-    paddingTop: 16,
-  },
-  headingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  heading: {
-    flex: 1,
+  title: {
     fontSize: 26,
-    fontWeight: "500",
     color: COLORS.ink,
   },
-  count: {
-    fontSize: 13,
-    color: COLORS.grey,
+  image: {
+    width: "100%",
+    aspectRatio: 4 / 3,
+    borderRadius: 18,
+    backgroundColor: COLORS.background, // quand l'image n'est pas encore chargée comme ça on a un fond gris
   },
-  cell: {
-    padding: 8,
+  tags: {
+    flexDirection: "row",
+    flexWrap: "wrap", // quand y'en a trop pour tenir sur une ligne, on passe à la ligne suivante
+    gap: 8,
+  },
+  tag: {
+    paddingVertical: 5,
+    paddingHorizontal: 11,
+    borderRadius: 999,
+    overflow: "hidden", // pour masquer le texte si jamais il dépasse
+    backgroundColor: COLORS.background,
+    color: COLORS.greyDark,
+    fontSize: 12,
+  },
+  categoryTag: {
+    backgroundColor: COLORS.orange,
+    color: COLORS.white,
+    fontWeight: "600",
   },
 });
