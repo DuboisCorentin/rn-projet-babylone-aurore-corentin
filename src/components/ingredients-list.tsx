@@ -42,7 +42,13 @@ export function IngredientsList({ ingredients }: IngredientsListProps) {
               />
             ) : null}
 
-            <Text style={[styles.name, isChecked && styles.nameChecked]}>
+            {/* Il y avait un bug avec le line-through, donc on rajoute une key au Text
+            car quand une key change, React ne met pas à jour l'élément mais en recrée un nouveau.
+            Et en en recréeant un nouveau ça corrige le bug d'affichage.*/}
+            <Text
+              key={isChecked ? "checked" : "unchecked"}
+              style={[styles.name, isChecked && styles.nameChecked]}
+            >
               {ingredient.name}
             </Text>
 

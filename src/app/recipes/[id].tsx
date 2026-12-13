@@ -1,3 +1,4 @@
+import { IngredientsList } from "@/components/ingredients-list";
 import { RecipeStats } from "@/components/recipe-stats";
 import { StateMessage } from "@/components/state-message";
 import { useRecipe } from "@/hooks/use-recipe";
@@ -46,12 +47,8 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
         stepsCount={recipe.steps.length}
       ></RecipeStats>
 
-      {recipe.ingredients.map((ingredient, index) => (
-        <Text key={index}>
-          {ingredient.measure ? `${ingredient.measure} ` : ""}
-          {ingredient.name}
-        </Text>
-      ))}
+      <IngredientsList ingredients={recipe.ingredients} />
+
       {recipe.steps.map((step, index) => (
         <Text key={index}>{`${index + 1} ${step}`}</Text>
       ))}
