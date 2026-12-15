@@ -9,6 +9,8 @@ import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
+import Animated, { FadeInRight } from "react-native-reanimated";
+
 export default function RecipePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const state = useRecipe(id);
@@ -31,14 +33,21 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
         accessibilityIgnoresInvertColors
       />
       <View style={styles.tags}>
-        <Text style={[styles.tag, styles.categoryTag]}>
+        <Animated.Text
+          entering={FadeInRight.delay(0).duration(550)}
+          style={[styles.tag, styles.categoryTag]}
+        >
           {RECIPE_CATEGORY_LABELS[recipe.category]}
-        </Text>
+        </Animated.Text>
         {/*si tags est undefined on appelle pas .map*/}
-        {recipe.tags?.map((tag) => (
-          <Text key={tag} style={styles.tag}>
+        {recipe.tags?.map((tag, index) => (
+          <Animated.Text
+            entering={FadeInRight.delay((index + 1) * 80).duration(550)}
+            key={tag}
+            style={styles.tag}
+          >
             {tag}
-          </Text>
+          </Animated.Text>
         ))}
       </View>
 
