@@ -1,3 +1,4 @@
+import { BottomSheet } from "@/components/bottom-sheet";
 import { InfoRow } from "@/components/info-row";
 import { useAuth } from "@/hooks/use-auth";
 import { useUser } from "@/hooks/use-user";
@@ -10,12 +11,13 @@ import { updateUserProfile } from "@/services/user-service";
 import { COLORS } from "@/theme/colors";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSharedValue } from "react-native-reanimated";
 
 export default function AccountPage() {
   const { user } = useAuth();
   const profile = useUser(user?.userid);
 
-  const [confirming, setConfirming] = useState(false);
+  const isDeleteSheetOpen = useSharedValue(false);
   const [password, setPassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [deleteSending, setDeleteSending] = useState(false);
@@ -39,7 +41,7 @@ export default function AccountPage() {
   };
 
   const cancelDelete = () => {
-    setConfirming(false);
+    isDeleteSheetOpen.value = false;
     setPassword("");
     setDeleteError("");
   };
@@ -89,51 +91,19 @@ export default function AccountPage() {
 
   let deleteSection = null;
 
-  if (!confirming) {
-    deleteSection = (
-      <Pressable
-        style={({ pressed }) => [
-          styles.buttonDelete,
-          pressed && styles.buttonDeletePressed,
-        ]}
-        onPress={() => setConfirming(true)}
-      >
-        <Text style={styles.buttonDeleteText}>Delete my account</Text>
-      </Pressable>
-    );
-  } else {
-    deleteSection = (
-      <View style={styles.deleteConfirm}>
-        <Text style={styles.deleteWarning}>
-          This action is permanent. Enter your password to confirm.
-        </Text>
-        <TextInput
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Password"
-          placeholderTextColor={COLORS.greyLight}
-          secureTextEntry={true}
-          autoCapitalize="none"
-        />
-        {deleteError !== "" && <Text style={styles.error}>{deleteError}</Text>}
-        <Pressable
-          style={({ pressed }) => [
-            styles.buttonDelete,
-            pressed && styles.buttonDeletePressed,
-            deleteSending && styles.buttonDisabled,
-          ]}
-          onPress={handleDelete}
-          disabled={deleteSending}
-        >
-          <Text style={styles.buttonDeleteText}>Confirm deletion</Text>
-        </Pressable>
-        <Pressable onPress={cancelDelete} disabled={deleteSending}>
-          <Text style={styles.cancelText}>Cancel</Text>
-        </Pressable>
-      </View>
-    );
-  }
+  deleteSection = (
+    <Pressable
+      style={({ pressed }) => [
+        styles.buttonDelete,
+        pressed && styles.buttonDeletePressed,
+      ]}
+      onPress={() => {
+        isDeleteSheetOpen.value = true;
+      }}
+    >
+      <Text style={styles.buttonDeleteText}>Delete my account</Text>
+    </Pressable>
+  );
 
   let updateSection = null;
 
@@ -229,6 +199,40 @@ export default function AccountPage() {
       >
         <Text style={styles.buttonDisconnectText}>Disconnect</Text>
       </Pressable>
+
+      <BottomSheet isOpen={isDeleteSheetOpen} onClose={cancelDelete}>
+        <View style={styles.deleteConfirm}>
+          <Text style={styles.deleteWarning}>
+            This action is permanent. Enter your password to confirm.
+          </Text>
+          <TextInput
+            style={styles.input}
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Password"
+            placeholderTextColor={COLORS.greyLight}
+            secureTextEntry={true}
+            autoCapitalize="none"
+          />
+          {deleteError !== "" && (
+            <Text style={styles.error}>{deleteError}</Text>
+          )}
+          <Pressable
+            style={({ pressed }) => [
+              styles.buttonDelete,
+              pressed && styles.buttonDeletePressed,
+              deleteSending && styles.buttonDisabled,
+            ]}
+            onPress={handleDelete}
+            disabled={deleteSending}
+          >
+            <Text style={styles.buttonDeleteText}>Confirm deletion</Text>
+          </Pressable>
+          <Pressable onPress={cancelDelete} disabled={deleteSending}>
+            <Text style={styles.cancelText}>Cancel</Text>
+          </Pressable>
+        </View>
+      </BottomSheet>
     </View>
   );
 }
