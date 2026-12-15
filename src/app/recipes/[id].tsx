@@ -7,9 +7,11 @@ import { Recipe, RECIPE_CATEGORY_LABELS } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
-import Animated, { FadeInRight } from "react-native-reanimated";
+import Animated, { FadeInRight, FadeInUp } from "react-native-reanimated";
+
+const DURATION_BETWEEN_SECTIONS_ANIMATIONS = 80; // en millisecondes
 
 export default function RecipePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,17 +26,30 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: recipe.title }} />
-      <Text style={styles.title}>{recipe.title}</Text>
-      <Image
-        source={recipe.imageUrl}
-        style={styles.image}
-        contentFit="cover" // l'image remplit tout le cadre (quitte à être rognée) sans être déformée
-        transition={200} // fondu de 200 ms quand l'image arrive
-        accessibilityIgnoresInvertColors
-      />
+      <Animated.Text
+        entering={FadeInUp.delay(0 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+        style={styles.title}
+      >
+        {recipe.title}
+      </Animated.Text>
+
+      <Animated.View
+        entering={FadeInUp.delay(1 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+      >
+        <Image
+          source={recipe.imageUrl}
+          style={styles.image}
+          contentFit="cover" // l'image remplit tout le cadre (quitte à être rognée) sans être déformée
+          transition={200} // fondu de 200 ms quand l'image arrive
+          accessibilityIgnoresInvertColors
+        />
+      </Animated.View>
+
       <View style={styles.tags}>
         <Animated.Text
-          entering={FadeInRight.delay(0).duration(550)}
+          entering={FadeInRight.delay(
+            3 * DURATION_BETWEEN_SECTIONS_ANIMATIONS,
+          ).duration(550)}
           style={[styles.tag, styles.categoryTag]}
         >
           {RECIPE_CATEGORY_LABELS[recipe.category]}
@@ -42,7 +57,9 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
         {/*si tags est undefined on appelle pas .map*/}
         {recipe.tags?.map((tag, index) => (
           <Animated.Text
-            entering={FadeInRight.delay((index + 1) * 80).duration(550)}
+            entering={FadeInRight.delay(
+              3 * DURATION_BETWEEN_SECTIONS_ANIMATIONS + (index + 1) * 80,
+            ).duration(550)}
             key={tag}
             style={styles.tag}
           >
@@ -51,15 +68,27 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
         ))}
       </View>
 
-      <RecipeStats
-        origin={recipe.origin}
-        ingredientsCount={recipe.ingredients.length}
-        stepsCount={recipe.steps.length}
-      ></RecipeStats>
+      <Animated.View
+        entering={FadeInRight.delay(4 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+      >
+        <RecipeStats
+          origin={recipe.origin}
+          ingredientsCount={recipe.ingredients.length}
+          stepsCount={recipe.steps.length}
+        ></RecipeStats>
+      </Animated.View>
 
-      <IngredientsList ingredients={recipe.ingredients} />
+      <Animated.View
+        entering={FadeInUp.delay(5 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+      >
+        <IngredientsList ingredients={recipe.ingredients} />
+      </Animated.View>
 
-      <StepsList steps={recipe.steps} />
+      <Animated.View
+        entering={FadeInUp.delay(6 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+      >
+        <StepsList steps={recipe.steps} />
+      </Animated.View>
     </ScrollView>
   );
 }
