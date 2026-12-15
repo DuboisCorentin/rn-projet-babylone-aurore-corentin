@@ -8,8 +8,11 @@ import { COLORS } from "@/theme/colors";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
-
-import Animated, { FadeInRight, FadeInUp } from "react-native-reanimated";
+import Animated, {
+  FadeInRight,
+  FadeInUp,
+  LinearTransition,
+} from "react-native-reanimated";
 
 const DURATION_BETWEEN_SECTIONS_ANIMATIONS = 80; // en millisecondes
 
@@ -27,14 +30,18 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: recipe.title }} />
       <Animated.Text
-        entering={FadeInUp.delay(0 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+        entering={FadeInUp.delay(
+          0 * DURATION_BETWEEN_SECTIONS_ANIMATIONS,
+        ).duration(550)}
         style={styles.title}
       >
         {recipe.title}
       </Animated.Text>
 
       <Animated.View
-        entering={FadeInUp.delay(1 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+        entering={FadeInUp.delay(
+          1 * DURATION_BETWEEN_SECTIONS_ANIMATIONS,
+        ).duration(550)}
       >
         <Image
           source={recipe.imageUrl}
@@ -69,7 +76,9 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
       </View>
 
       <Animated.View
-        entering={FadeInRight.delay(4 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+        entering={FadeInRight.delay(
+          4 * DURATION_BETWEEN_SECTIONS_ANIMATIONS,
+        ).duration(550)}
       >
         <RecipeStats
           origin={recipe.origin}
@@ -79,13 +88,18 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
       </Animated.View>
 
       <Animated.View
-        entering={FadeInUp.delay(5 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+        entering={FadeInUp.delay(
+          5 * DURATION_BETWEEN_SECTIONS_ANIMATIONS,
+        ).duration(550)}
       >
         <IngredientsList ingredients={recipe.ingredients} />
       </Animated.View>
 
       <Animated.View
-        entering={FadeInUp.delay(6 * DURATION_BETWEEN_SECTIONS_ANIMATIONS)}
+        layout={LinearTransition}
+        entering={FadeInUp.delay(
+          6 * DURATION_BETWEEN_SECTIONS_ANIMATIONS,
+        ).duration(550)}
       >
         <StepsList steps={recipe.steps} />
       </Animated.View>

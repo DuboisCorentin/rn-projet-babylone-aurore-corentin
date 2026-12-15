@@ -1,8 +1,14 @@
 import { Ingredient } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+} from "react-native-reanimated";
 
 type IngredientsListProps = {
   ingredients: Ingredient[]; // Les ingrédients
@@ -10,6 +16,7 @@ type IngredientsListProps = {
 
 export function IngredientsList({ ingredients }: IngredientsListProps) {
   const [checked, setChecked] = useState<number[]>([]); // on garde l'index des ingredients cochés. de base c'est [] (tableau vide) care rien n'est coché au départ
+  const [isOpen, setIsOpen] = useState(true); // est ce que la loiste est dépliée ?
 
   const toggle = (index: number) => {
     if (checked.includes(index)) {
@@ -21,44 +28,54 @@ export function IngredientsList({ ingredients }: IngredientsListProps) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Ingredients</Text>
+    <Animated.View layout={LinearTransition} style={styles.container}>
+      {/* layout anime un élément dès que sa taille ou sa position est modifée */}
+      <Pressable style={styles.header} onPress={() => setIsOpen(!isOpen)}>
+        <Text style={styles.title}>Ingredients</Text>
+        <Ionicons name="chevron-up" size={18} color={COLORS.grey} />
+      </Pressable>
 
-      {ingredients.map((ingredient, index) => {
-        const isChecked = checked.includes(index);
-        return (
-          <Pressable
-            style={styles.row}
-            key={index}
-            onPress={() => toggle(index)}
-          >
-            <View style={[styles.circle, isChecked && styles.circleChecked]} />
+      {isOpen ? (
+        <Animated.View entering={FadeIn} exiting={FadeOut}>
+          {ingredients.map((ingredient, index) => {
+            const isChecked = checked.includes(index);
+            return (
+              <Pressable
+                style={styles.row}
+                key={index}
+                onPress={() => toggle(index)}
+              >
+                <View
+                  style={[styles.circle, isChecked && styles.circleChecked]}
+                />
 
-            {ingredient.imageUrl ? (
-              <Image
-                style={styles.image}
-                source={ingredient.imageUrl}
-                contentFit="contain"
-              />
-            ) : null}
+                {ingredient.imageUrl ? (
+                  <Image
+                    style={styles.image}
+                    source={ingredient.imageUrl}
+                    contentFit="contain"
+                  />
+                ) : null}
 
-            {/* Il y avait un bug avec le line-through, donc on rajoute une key au Text
+                {/* Il y avait un bug avec le line-through, donc on rajoute une key au Text
             car quand une key change, React ne met pas à jour l'élément mais en recrée un nouveau.
             Et en en recréeant un nouveau ça corrige le bug d'affichage.*/}
-            <Text
-              key={isChecked ? "checked" : "unchecked"}
-              style={[styles.name, isChecked && styles.nameChecked]}
-            >
-              {ingredient.name}
-            </Text>
+                <Text
+                  key={isChecked ? "checked" : "unchecked"}
+                  style={[styles.name, isChecked && styles.nameChecked]}
+                >
+                  {ingredient.name}
+                </Text>
 
-            {ingredient.measure ? (
-              <Text style={styles.measure}>{ingredient.measure}</Text>
-            ) : null}
-          </Pressable>
-        );
-      })}
-    </View>
+                {ingredient.measure ? (
+                  <Text style={styles.measure}>{ingredient.measure}</Text>
+                ) : null}
+              </Pressable>
+            );
+          })}
+        </Animated.View>
+      ) : null}
+    </Animated.View>
   );
 }
 
@@ -70,11 +87,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 4,
   },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 12,
+  },
   title: {
     fontSize: 15,
     fontWeight: "500",
     color: COLORS.ink,
-    paddingVertical: 12,
   },
   // Une ligne : rond, image, nom, mesure côte à côte
   row: {
