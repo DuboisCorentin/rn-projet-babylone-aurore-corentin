@@ -31,7 +31,7 @@ export default function WebTabsLayout() {
         </TabTrigger>
       </TabList>
 
-      <TabSlot />
+      <TabSlot style={styles.slot} />
     </Tabs>
   );
 }
@@ -40,6 +40,14 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: COLORS.background,
+  },
+  // Par défaut, la zone des pages grandit à la hauteur de tout son contenu
+  // (flexShrink: 0) : elle dépasse de l'écran et la liste ne peut pas scroller.
+  // On la limite à l'espace restant sous la navbar
+  slot: {
+    flexShrink: 1,
+    flexBasis: 0,
+    minHeight: 0,
   },
   navbar: {
     height: 68,
