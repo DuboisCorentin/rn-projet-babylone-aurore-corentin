@@ -10,8 +10,17 @@ import {
 import { updateUserProfile } from "@/services/user-service";
 import { COLORS } from "@/theme/colors";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { useSharedValue } from "react-native-reanimated";
+
+const isWeb = Platform.OS === "web";
 
 export default function AccountPage() {
   const { user } = useAuth();
@@ -176,30 +185,32 @@ export default function AccountPage() {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.infosHeader}>
-        <Text style={styles.infosTitle}>My information</Text>
-        {/* Le bouton Edit n'est affiché que hors mode édition */}
-        {/* hitSlo permet d'agrandir la hitbox du bouton Edit */}
-        {!editing && (
-          <Pressable onPress={startUpdate} hitSlop={8}>
-            <Text style={styles.editText}>Edit</Text>
-          </Pressable>
-        )}
+    <View style={[styles.container, isWeb && styles.containerWeb]}>
+      <View style={isWeb ? styles.contentWeb : styles.content}>
+        <View style={styles.infosHeader}>
+          <Text style={styles.infosTitle}>My information</Text>
+          {/* Le bouton Edit n'est affiché que hors mode édition */}
+          {/* hitSlo permet d'agrandir la hitbox du bouton Edit */}
+          {!editing && (
+            <Pressable onPress={startUpdate} hitSlop={8}>
+              <Text style={styles.editText}>Edit</Text>
+            </Pressable>
+          )}
+        </View>
+        {updateSection}
+        {deleteSection}
+        <Pressable
+          // "pressed" vaut true tant que le doigt est sur le bouton
+          style={({ pressed }) => [
+            styles.buttonDisconnect,
+            isWeb && styles.buttonDisconnectWeb,
+            pressed && styles.buttonDisconnectPressed,
+          ]}
+          onPress={signOut}
+        >
+          <Text style={styles.buttonDisconnectText}>Disconnect</Text>
+        </Pressable>
       </View>
-      {updateSection}
-      {deleteSection}
-      <Pressable
-        // "pressed" vaut true tant que le doigt est sur le bouton
-        style={({ pressed }) => [
-          styles.buttonDisconnect,
-          pressed && styles.buttonDisconnectPressed,
-        ]}
-        onPress={signOut}
-      >
-        <Text style={styles.buttonDisconnectText}>Disconnect</Text>
-      </Pressable>
-
       <BottomSheet isOpen={isDeleteSheetOpen} onClose={cancelDelete}>
         <View style={styles.deleteConfirm}>
           <Text style={styles.deleteWarning}>
@@ -243,6 +254,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     paddingBottom: 24,
     backgroundColor: COLORS.white,
+  },
+  content: {
+    flex: 1,
+  },
+  containerWeb: {
+    backgroundColor: COLORS.white,
+    alignItems: "center",
+    paddingTop: 40,
+  },
+  contentWeb: {
+    width: "100%",
+    maxWidth: 520,
+    paddingHorizontal: 28,
+    paddingBottom: 28,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    backgroundColor: COLORS.white,
+    boxShadow: `0 4px 20px ${COLORS.shadow}`,
   },
   infosHeader: {
     flexDirection: "row",
@@ -329,6 +359,9 @@ const styles = StyleSheet.create({
     borderWidth: 1, // sans épaisseur, la couleur de bordure ne s'affiche pas
     borderColor: COLORS.pink,
     alignItems: "center",
+  },
+  buttonDisconnectWeb: {
+    marginTop: 12,
   },
   buttonDisconnectPressed: {
     backgroundColor: COLORS.pink,
