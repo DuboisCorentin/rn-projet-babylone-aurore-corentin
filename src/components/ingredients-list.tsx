@@ -32,7 +32,11 @@ export function IngredientsList({ ingredients }: IngredientsListProps) {
       {/* layout anime un élément dès que sa taille ou sa position est modifée */}
       <Pressable style={styles.header} onPress={() => setIsOpen(!isOpen)}>
         <Text style={styles.title}>Ingredients</Text>
-        <Ionicons name="chevron-up" size={18} color={COLORS.grey} />
+        <Ionicons
+          name={isOpen ? "chevron-up" : "chevron-down"}
+          size={18}
+          color={COLORS.grey}
+        />
       </Pressable>
 
       {isOpen ? (
