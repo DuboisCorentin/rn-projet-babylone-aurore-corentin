@@ -1,15 +1,11 @@
 import { useContext } from "react";
 
-import { FavoritesContext, FavoritesContextValue } from "@/context/use-favorites-context";
+import { FavoritesContext } from "@/context/use-favorites-context";
 
-// ici c'est le point d'accès unique aux favoris pour tous les écrans et composants 
-
-export function useFavorites(): FavoritesContextValue {
+export function useFavorites() {
   const context = useContext(FavoritesContext);
-  if (context === null) {
-    throw new Error(
-      "le useFavorites doit être utilisé à l'intérieur de FavoritesProvider",
-    );
+  if (!context) {
+    throw new Error("useFavorites doit être utilisé dans un FavoritesProvider");
   }
   return context;
 }

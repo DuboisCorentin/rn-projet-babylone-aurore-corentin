@@ -35,6 +35,25 @@ service cloud.firestore {
           && isValidRecipe(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
       }
+
+      match /favorites/{recipeId} {
+        function isValidFavorite(data) {
+          return data.keys().hasOnly(['title', 'imageUrl', 'category', 'note', 'createdAt'])
+            && data.keys().hasAll(['title', 'imageUrl', 'category', 'createdAt'])
+            && data.title is string && data.title.size() <= 200
+            && data.imageUrl is string && data.imageUrl.size() <= 500
+            && data.category is string && data.category.size() <= 30
+            && (!('note' in data) || (data.note is string && data.note.size() <= 300));
+        }
+
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidFavorite(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidFavorite(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
     }
   }
 }

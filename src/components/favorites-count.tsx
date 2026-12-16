@@ -1,30 +1,26 @@
-import { StyleSheet, Text, View } from "react-native";
-import { useFavorites } from "@/hooks/use-favorites";
+import { StyleSheet, Text } from "react-native";
 
-// ici on affiche le nombre de favoris
+import { useFavorites } from "@/hooks/use-favorites";
+import { COLORS } from "@/theme/colors";
 
 export function FavoritesCount() {
   const { count } = useFavorites();
   return (
-    <View style={styles.badge}>
-      <Text style={styles.text}>
-        {count} {count > 1 ? "favoris" : "favori"}
-      </Text>
-    </View>
+    <Text style={styles.badge}>
+      {count} {count > 1 ? "recipes" : "recipe"}
+    </Text>
   );
 }
 
 const styles = StyleSheet.create({
   badge: {
-    alignSelf: "center",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: "#ffa44f",
-  },
-
-  text: {
-    color: "#fff",
+    overflow: "hidden",
+    backgroundColor: COLORS.peach,
+    color: COLORS.orangeDark,
+    fontSize: 13,
     fontWeight: "600",
   },
 });
