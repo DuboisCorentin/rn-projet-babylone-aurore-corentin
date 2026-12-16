@@ -8,12 +8,14 @@ import {
   collection,
   deleteDoc,
   deleteField,
+  getDocs,
   doc,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   updateDoc,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -118,6 +120,19 @@ export async function updatePersonalRecipe(userid: string, recipeId: string, inp
 
 export async function deletePersonalRecipe(userid: string, recipeId: string) {
   await deleteDoc(recipeRef(userid, recipeId));
+}
+
+// Supprime toutes les recettes de l'utilisateur (appelée à la suppression du compte).
+// Firestore ne supprime pas les sous-collections avec le document parent :
+// sans ça, les recettes resteraient dans la base après la suppression du compte.
+// Un batch accepte 500 opérations max : on supprime par paquets de 500.
+export async function deleteAllPersonalRecipes(userid: string) {
+  const snapshot = await getDocs(recipesOf(userid));
+  for (let i = 0; i < snapshot.docs.length; i += 500) {
+    const batch = writeBatch(db);
+    snapshot.docs.slice(i, i + 500).forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
 }
 
 // Traduit une erreur Firestore en message affichable à l'utilisateur.

@@ -38,7 +38,10 @@
           "cameraPermission": "Allow $(PRODUCT_NAME) to use your camera to take a picture of your recipe.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
