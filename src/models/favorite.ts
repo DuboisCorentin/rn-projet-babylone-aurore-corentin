@@ -1,17 +1,18 @@
-import {
-  Recipe,
-  RECIPE_CATEGORIES,
-  RECIPE_CATEGORY_LABELS,
-  RecipeCategory,
-} from "@/models/recipe";
+import { Recipe, RECIPE_CATEGORIES, RECIPE_CATEGORY_LABELS, RecipeCategory } from "@/models/recipe";
+
+export const FAVORITE_NOTE_MAX_LENGTH = 300;
 
 export type Favorite = {
   recipeId: string;
   title: string;
   imageUrl: string;
   category: RecipeCategory;
-  addedAt: number; 
-  note?: string; 
+  note?: string;
+};
+
+export type FavoriteSection = {
+  title: string;
+  data: Favorite[];
 };
 
 export function createFavorite(recipe: Recipe): Favorite {
@@ -20,25 +21,13 @@ export function createFavorite(recipe: Recipe): Favorite {
     title: recipe.title,
     imageUrl: recipe.imageUrl,
     category: recipe.category,
-    addedAt: Date.now(),
   };
 }
 
-export type FavoriteSection = {
-  title: string;
-  data: Favorite[];
-};
-
 export function groupFavoritesByCategory(favorites: Favorite[]): FavoriteSection[] {
-  const sections: FavoriteSection[] = [];
-
-  for (const category of RECIPE_CATEGORIES) {
-    const data = favorites.filter((favorite) => favorite.category === category);
-
-    if (data.length > 0) {
-      sections.push({ title: RECIPE_CATEGORY_LABELS[category], data });
-    }
-  }
-
-  return sections;
+  const sections = RECIPE_CATEGORIES.map((category) => ({
+    title: RECIPE_CATEGORY_LABELS[category],
+    data: favorites.filter((favorite) => favorite.category === category),
+  }));
+  return sections.filter((section) => section.data.length > 0);
 }
