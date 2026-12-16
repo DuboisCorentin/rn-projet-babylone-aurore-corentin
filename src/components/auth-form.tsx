@@ -1,5 +1,6 @@
 import { translateErrorMessage } from "@/services/auth-service";
 import { COLORS } from "@/theme/colors";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -19,6 +20,7 @@ export function AuthForm({
   onSubmit,
   showNameFields,
 }: AuthFormProps) {
+  const [showPassword, setShowPassword] = useState(false); // false = password masqué : true = password révélé
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstname, setFirstName] = useState("");
@@ -56,7 +58,8 @@ export function AuthForm({
   };
   // -----------------------------------------------------------------------
 
-  // SI il y a une erreur alors on va l'afficher dans un Text qu'on stocke dans displayError pour l'afficher plus tard
+  // SI il y a une erreur alors on va l'afficher dans un Text
+  // qu'on stocke dans displayError pour l'afficher plus tard
   // car on ne peut pas mettre de if dans le JSX
   let displayError = null;
   if (error !== "") {
@@ -65,6 +68,10 @@ export function AuthForm({
 
   let displayFirstNameField = null;
   let displayLastNameField = null;
+
+  // Si le showNameFields est true alors on fais des champs
+  // FirstName et LastName
+  // (quand c'est false ces champs restent à null)
   if (showNameFields) {
     displayFirstNameField = (
       <View style={styles.field}>
@@ -134,19 +141,33 @@ export function AuthForm({
 
       <View style={styles.field}>
         <Text style={styles.label}>Mot de passe</Text>
-        <TextInput
-          style={[
-            styles.input,
-            focusedField === "password" && styles.inputFocused,
-          ]}
-          value={password}
-          onChangeText={setPassword}
-          onFocus={() => setFocusedField("password")}
-          onBlur={() => setFocusedField(null)}
-          placeholder="••••••••"
-          placeholderTextColor={COLORS.greyLight}
-          secureTextEntry={true} // Masque le texte entré dans le champ
-        />
+        <View style={styles.passwordWrapper}>
+          <TextInput
+            style={[
+              styles.input,
+              styles.passwordInput,
+              focusedField === "password" && styles.inputFocused,
+            ]}
+            value={password}
+            onChangeText={setPassword}
+            onFocus={() => setFocusedField("password")}
+            onBlur={() => setFocusedField(null)}
+            placeholder="••••••••"
+            placeholderTextColor={COLORS.greyLight}
+            secureTextEntry={!showPassword} // Masque le texte entré dans le champ
+          />
+          <Pressable
+            style={styles.passwordToggle}
+            hitSlop={8}
+            onPress={() => setShowPassword(!showPassword)}
+          >
+            <Ionicons
+              name={showPassword ? "eye-off-outline" : "eye-outline"}
+              size={20}
+              color={COLORS.grey}
+            />
+          </Pressable>
+        </View>
       </View>
 
       {displayError}
@@ -219,5 +240,17 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "500",
     color: COLORS.white,
+  },
+  passwordWrapper: {
+    justifyContent: "center",
+  },
+  passwordInput: {
+    paddingRight: 46, // pour que le texte ne passe pas sous l'icone d'oeil
+  },
+  passwordToggle: {
+    // en React Native tous les éléments sont en position relative par defaut
+    // donc position absolute marche ici
+    position: "absolute",
+    right: 14,
   },
 });
