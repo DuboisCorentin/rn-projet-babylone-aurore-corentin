@@ -9,7 +9,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "tunnel": "expo start --tunnel"
+    "tunnel": "expo start --tunnel",
+    "predeploy": "expo export -p web && node -e \"require('fs').copyFileSync('dist/index.html', 'dist/404.html')\"",
+    "deploy": "gh-pages --nojekyll -d dist"
   },
   "private": true,
   "devDependencies": {
