@@ -1,6 +1,25 @@
-import { StateMessage } from "@/components/state-message";
+import { router } from "expo-router";
 
-// Écran 08 (création) : le formulaire arrive à l'étape 4.
+import { RecipeForm } from "@/components/recipe-form";
+import { useAreas } from "@/hooks/use-areas";
+import { useRecipeForm } from "@/hooks/use-recipe-form";
+
+// Écran 08 (création) : formulaire vide.
 export default function NewPersonalRecipeScreen() {
-  return <StateMessage variant="empty" message="The recipe form is coming soon." />;
+  const form = useRecipeForm();
+  const countries = useAreas();
+
+  const close = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/personal-recipes"); // page ouverte directement (web)
+  };
+
+  const save = async () => {
+    const id = await form.submit();
+    // Réussi : on remplace le formulaire par la page de la nouvelle recette (07b).
+    // Échec : on reste sur le formulaire, form.submitError s'affiche.
+    if (id) router.replace({ pathname: "/personal-recipes/[id]", params: { id } });
+  };
+
+  return <RecipeForm form={form} countries={countries} onClose={close} onSave={save} />;
 }

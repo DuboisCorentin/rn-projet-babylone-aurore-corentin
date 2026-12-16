@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { PersonalRecipeInput, emptyRecipeInput, toRecipeInput, validateRecipeInput,} from "@/models/personal-recipe";
 import { RecipeCategory } from "@/models/recipe";
-import { createPersonalRecipe, fetchPersonalRecipe, recipeErrorMessage, updatePersonalRecipe,} from "@/services/personal-recipes-service";
+import { createPersonalRecipe, recipeErrorMessage, subscribeToPersonalRecipe, updatePersonalRecipe } from "@/services/personal-recipes-service";
 import { useAuth } from "./use-auth";
 
 // Dans le formulaire, chaque ligne (ingrédient, étape) a une clé stable :
@@ -71,30 +71,27 @@ export function useRecipeForm(recipeId?: string) {
   const [edited, setEdited] = useState<RecipeFormValues | null>(null);
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  // Les erreurs de validation ne s'affichent qu'après un premier essai d'enregistrement
-  const [submitted, setSubmitted] = useState(false);
 
   // Valeurs de départ en création, calculées une seule fois
   const [emptyValues] = useState(() => toFormValues(emptyRecipeInput()));
 
+  // Chargement de la recette à modifier avec onSnapshot (comme la liste) plutôt qu'un getDoc :
+  // le premier résultat arrive tout de suite depuis le cache local de Firestore,
+  // sans attendre la réponse du serveur. Les modifications de l'utilisateur sont
+  // dans "edited" : une mise à jour arrivant ensuite ne les écrase pas.
   useEffect(() => {
     if (!isEditing || !userid) return;
-    let cancelled = false;
-    fetchPersonalRecipe(userid, recipeId)
-      .then((recipe) => {
-        if (cancelled) return;
+    return subscribeToPersonalRecipe(
+      userid,
+      recipeId,
+      (recipe) =>
         setLoaded(
           recipe
             ? { key: loadKey, status: "ready", values: toFormValues(toRecipeInput(recipe)) }
             : { key: loadKey, status: "not-found" },
-        );
-      })
-      .catch((error) => {
-        if (!cancelled) setLoaded({ key: loadKey, status: "error", message: recipeErrorMessage(error) });
-      });
-    return () => {
-      cancelled = true;
-    };
+        ),
+      (error) => setLoaded({ key: loadKey, status: "error", message: recipeErrorMessage(error) }),
+    );
   }, [isEditing, userid, recipeId, loadKey]);
 
   // --- état de chargement et valeurs courantes ---
@@ -152,7 +149,6 @@ export function useRecipeForm(recipeId?: string) {
   // Enregistre la recette. Renvoie son id si c'est réussi, sinon null
   // (le message est alors dans submitError ou errors).
   const submit = async (): Promise<string | null> => {
-    setSubmitted(true);
     if (!values || !isValid || saving) return null;
     if (!userid) {
       setSubmitError("You must be signed in.");
@@ -180,7 +176,7 @@ export function useRecipeForm(recipeId?: string) {
     loadState,
     retry,
     values,
-    errors: submitted ? errors : [],
+    errors, // erreurs de validation (vide = formulaire valide)
     isValid,
     isDirty: edited !== null,
     saving,
@@ -198,3 +194,4 @@ export function useRecipeForm(recipeId?: string) {
     submit,
   };
 }
+export type RecipeFormController = ReturnType<typeof useRecipeForm>;

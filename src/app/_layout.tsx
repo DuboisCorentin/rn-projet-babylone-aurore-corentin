@@ -51,11 +51,11 @@ function RootStack() {
         <Stack.Screen name="personal-recipes/[id]/index" options={{ title: "My recipe" }} />
         <Stack.Screen
           name="personal-recipes/new"
-          options={{ title: "New recipe", presentation: "modal" }}
+          options={{ title: "New recipe", presentation: "modal", headerShown: false }}
         />
         <Stack.Screen
           name="personal-recipes/[id]/edit"
-          options={{ title: "Edit recipe", presentation: "modal" }}
+          options={{ title: "Edit recipe", presentation: "modal", headerShown: false }}
         />
       </Stack.Protected>
 

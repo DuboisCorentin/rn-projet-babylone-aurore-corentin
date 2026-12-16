@@ -9,7 +9,6 @@ import {
   deleteDoc,
   deleteField,
   doc,
-  getDoc,
   onSnapshot,
   orderBy,
   query,
@@ -92,12 +91,6 @@ export function subscribeToPersonalRecipe(
     (snapshot) => onChange(snapshot.exists() ? toPersonalRecipe(snapshot.id, snapshot.data()) : null),
     onError,
   );
-}
-
-// Lecture ponctuelle (pré-remplissage du formulaire d'édition) : null si introuvable.
-export async function fetchPersonalRecipe(userid: string, recipeId: string) {
-  const snapshot = await getDoc(recipeRef(userid, recipeId));
-  return snapshot.exists() ? toPersonalRecipe(snapshot.id, snapshot.data()) : null;
 }
 
 // Crée la recette et renvoie son id (généré par Firestore).
