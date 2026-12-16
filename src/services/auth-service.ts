@@ -81,6 +81,12 @@ export function translateErrorMessage(error: unknown): string {
         case "auth/weak-password":
             return "Weak password: 6 characters minimum";
 
+        case "auth/too-many-requests":
+            return "Too many requests. Please try again letter";
+
+        case "auth/missing-password":
+            return "Password is needed";
+
         case "auth/requires-recent-login":
             return "Sign in then try again";
         
