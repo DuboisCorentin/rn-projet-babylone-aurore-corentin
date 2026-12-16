@@ -47,6 +47,16 @@ function RootStack() {
           options={{ headerShown: false, title: "Recipes" }}
         />
         <Stack.Screen name="recipes/[id]" />
+        {/* Mes recettes : lecture (07b), création et modification (08) */}
+        <Stack.Screen name="personal-recipes/[id]/index" options={{ title: "My recipe" }} />
+        <Stack.Screen
+          name="personal-recipes/new"
+          options={{ title: "New recipe", presentation: "modal" }}
+        />
+        <Stack.Screen
+          name="personal-recipes/[id]/edit"
+          options={{ title: "Edit recipe", presentation: "modal" }}
+        />
       </Stack.Protected>
 
       <Stack.Protected guard={user === null}>
