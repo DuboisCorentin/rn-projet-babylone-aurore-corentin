@@ -2,8 +2,39 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isOwner(userId);
+
+      // Recettes perso : chaque utilisateur ne voit et ne modifie que les siennes.
+      // Les limites reprennent RECIPE_LIMITS (src/models/personal-recipe.ts).
+      match /recipes/{recipeId} {
+        function isValidRecipe(data) {
+          return data.keys().hasOnly(['title', 'imageUrl', 'categories', 'origin',
+                                      'ingredients', 'steps', 'createdAt', 'updatedAt'])
+            && data.keys().hasAll(['title', 'categories', 'ingredients', 'steps',
+                                   'createdAt', 'updatedAt'])
+            && data.title is string && data.title.size() > 0 && data.title.size() <= 100
+            && data.categories is list && data.categories.size() >= 1 && data.categories.size() <= 14
+            && data.ingredients is list && data.ingredients.size() <= 50
+            && data.steps is list && data.steps.size() <= 50
+            && (!('origin' in data) || (data.origin is string && data.origin.size() <= 100))
+            // photo en base64 : un document Firestore est limité à 1 Mio au total
+            && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 900000))
+            && data.updatedAt == request.time;
+        }
+
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidRecipe(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidRecipe(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
     }
   }
 }

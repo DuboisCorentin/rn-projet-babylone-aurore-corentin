@@ -2,6 +2,7 @@ import { IngredientsList } from "@/components/ingredients-list";
 import { RecipeStats } from "@/components/recipe-stats";
 import { StateMessage } from "@/components/state-message";
 import { StepsList } from "@/components/steps-list";
+import { usePhotoHeight } from "@/hooks/use-photo-height";
 import { useRecipe } from "@/hooks/use-recipe";
 import { Recipe, RECIPE_CATEGORY_LABELS } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
@@ -26,6 +27,7 @@ export default function RecipePage() {
 }
 
 function RecipeDetails({ recipe }: { recipe: Recipe }) {
+  const photoHeight = usePhotoHeight(); // hauteur plafonnée sur tablette / web
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: recipe.title }} />
@@ -45,7 +47,7 @@ function RecipeDetails({ recipe }: { recipe: Recipe }) {
       >
         <Image
           source={recipe.imageUrl}
-          style={styles.image}
+          style={[styles.image, { height: photoHeight }]}
           contentFit="cover" // l'image remplit tout le cadre (quitte à être rognée) sans être déformée
           transition={200} // fondu de 200 ms quand l'image arrive
           accessibilityIgnoresInvertColors
@@ -126,7 +128,6 @@ const styles = StyleSheet.create({
   },
   image: {
     width: "100%",
-    aspectRatio: 4 / 3,
     borderRadius: 18,
     backgroundColor: COLORS.background, // quand l'image n'est pas encore chargée comme ça on a un fond gris
   },

@@ -3,6 +3,7 @@ import { FirebaseError } from "firebase/app";
 import { EmailAuthProvider, User, createUserWithEmailAndPassword, deleteUser, signOut as firebaseSignOut, onAuthStateChanged, reauthenticateWithCredential, signInWithEmailAndPassword } from "firebase/auth";
 import { deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, db } from "./firebase";
+import { deleteAllPersonalRecipes } from "./personal-recipes-service";
 
 
 function toAppUser(user: User): AppUser {
@@ -48,6 +49,10 @@ export async function deleteAccount(password: string) {
     // il faut que l'user rentre son password avant de pouvoir supprimer son compte
     const credentials = EmailAuthProvider.credential(user.email, password);
     await reauthenticateWithCredential(user, credentials);
+
+    // on supprime d'abord les sous-collections (Firestore ne le fait pas tout seul
+    // quand on supprime le document parent) : ici les recettes perso
+    await deleteAllPersonalRecipes(user.uid);
 
     // tant que l'user est toujours connecté on supprime le document associé à l'user
     // car si on supprime le compte, la base firestore va nous refuser l'accès 
