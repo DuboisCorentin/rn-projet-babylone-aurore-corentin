@@ -1,29 +1,37 @@
 # ProjetReactNative
+
 Recipe Diaries in React Native
 
-## Subject 
+## Subject
+
 Recipes diaries
 
-## Members 
+## Members
+
 - **Aurore Divine Mboungou** : managing favorites and recipe detail pages
 - **Corentin Dubois** : authentication and user management
 - **Babylone Isshak** : recipe catalog and recipe creation
 
-## Public API used 
+## Public API used
+
 **TheMealDB** - https://www.themealdb.com/api/json/v1/1
 
 ## Collections Firestore
 
 ### Favoris - `users/{uid}/favorites/{recipeId}`
+
 Un document par recette mise en favori. L'id du document est l'id de la recette de l'API.
+
 - `isFavorite` : boolean
 - `isCooked` : boolean
 - `createdAt` : timestamp
 
 ### Recettes perso - `users/{uid}/recipes/{recipeId}`
+
 Une recette créée par l'utilisateur. L'id du document est généré par Firestore (`addDoc`).
+
 - `title` : string, obligatoire, 1 à 100 caractères
-- `imageUrl` : string, facultatif (champ absent s'il n'y a pas de photo). Photo du plat en *data URI* JPEG base64 (`data:image/jpeg;base64,...`), 900 000 caractères max
+- `imageUrl` : string, facultatif (champ absent s'il n'y a pas de photo). Photo du plat en _data URI_ JPEG base64 (`data:image/jpeg;base64,...`), 900 000 caractères max
 - `categories` : array de string, 1 à 14 éléments, clés de `RecipeCategory` (ex. `["beef", "pasta"]`)
 - `origin` : string, facultatif (champ absent si non renseigné), 100 caractères max (pays TheMealDB, ex. `"French"`)
 - `ingredients` : array de map, 50 max, chaque élément :
@@ -34,6 +42,7 @@ Une recette créée par l'utilisateur. L'id du document est généré par Firest
 - `updatedAt` : timestamp serveur, mis à jour à chaque modification
 
 Opérations (`src/services/personal-recipes-service.ts`) :
+
 - **Créer** : écran 08, `addDoc` avec `serverTimestamp()`.
 - **Lire** : écran 07 (liste triée par `createdAt` décroissant) et écran 07b (une recette), en temps réel avec `onSnapshot`.
 - **Modifier** : écran 08, `updateDoc` ; un champ facultatif vidé (photo, origine) est supprimé avec `deleteField()`.
@@ -44,7 +53,9 @@ Pourquoi la photo est en base64 dans Firestore : Firebase Storage demande le pla
 Règles de sécurité (`firestore.rules`) : seul le propriétaire (`request.auth.uid == userId`) peut lire, créer, modifier ou supprimer ses recettes. À la création et à la modification, les règles vérifient aussi les champs autorisés, les types, les tailles maximales, au moins une catégorie, et des dates égales à l'heure du serveur. Les mêmes limites sont dans `RECIPE_LIMITS` (`src/models/personal-recipe.ts`) pour la validation côté application.
 
 ### Compte utilisateur - `users/{uid}`
+
 Le profil de l'utilisateur. L'id du document est son uid Firebase Auth.
+
 - `firstName` : string, 50 caractères max
 - `lastName` : string, 50 caractères max
 - `email` : string (copie de l'e-mail Firebase Auth, pour l'affichage)
@@ -52,16 +63,18 @@ Le profil de l'utilisateur. L'id du document est son uid Firebase Auth.
 - `updatedAt` : timestamp
 
 Opérations :
+
 - **Créer** : à l'inscription, après `createUserWithEmailAndPassword`, on crée le document `users/{uid}`.
 - **Lire** : l'écran Profil affiche le prénom, le nom et l'e-mail.
 - **Modifier** : l'écran Profil permet de changer le prénom et le nom (`updateDoc`).
 - **Supprimer** : après avoir redemandé le mot de passe (`reauthenticateWithCredential`), on supprime d'abord la sous-collection `recipes` (`deleteAllPersonalRecipes`, par lots `writeBatch`), puis le document `users/{uid}`, puis le compte Firebase Auth (`deleteUser`). Firestore ne supprime pas les sous-collections avec leur document parent. Les favoris ne sont pas encore enregistrés dans Firestore : quand ils le seront, leur sous-collection devra être supprimée de la même façon.
 
-## Fonctionnalités 
+## Fonctionnalités
 
 ### "Mes recettes" - Recettes personnelles
 
 Écrans (onglet **My Recipes**) :
+
 - **07 — My recipes** (`src/app/(tabs)/personal-recipes.tsx`) : historique des recettes créées, bouton « Create a recipe », modifier ou supprimer chaque recette (avec confirmation).
 - **07b — My recipe** (`src/app/personal-recipes/[id]/index.tsx`) : lecture d'une recette (photo, catégories, origine, ingrédients, étapes), mise à jour en temps réel.
 - **08 — New / Edit recipe** (`src/app/personal-recipes/new.tsx`, `src/app/personal-recipes/[id]/edit.tsx`) : formulaire de création et de modification, validation (titre et au moins une catégorie), message en cas d'échec d'écriture.
@@ -70,6 +83,7 @@ Opérations :
 Photo du plat : appareil photo ou galerie sur mobile et tablette, explorateur de fichiers sur le web (`expo-image-picker`), puis compression (`expo-image-manipulator`).
 
 Organisation (MVC) :
+
 - **Modèles** (`src/models/personal-recipe.ts`, `src/models/cook-mode.ts`) : types et fonctions pures (validation, nettoyage du formulaire, minuteur), sans React ni Firebase.
 - **Services** (`src/services/personal-recipes-service.ts`, `src/services/photo-service.ts`) : les seuls fichiers qui appellent Firestore ou les API natives.
 - **Hooks** (`use-personal-recipes`, `use-personal-recipe`, `use-recipe-form`, `use-photo-picker`, `use-cook-mode`) : l'état des écrans (union `loading | error | success`), l'abonnement `onSnapshot` au montage et le désabonnement au démontage.
@@ -78,3 +92,5 @@ Organisation (MVC) :
 ## Utilisation de l'IA
 
 Pour la partie « Mes recettes », Babylone a utilisé Claude Code (Anthropic) comme assistant : plan d'implémentation, écriture du code étape par étape, puis relecture, tests sur téléphone et sur le web, et corrections par Babylone.
+
+Corentin : Utilisation de Claude Code pour comprendre les concepts et le fonctionnement de React Native, relire, tester et débugger le code ainsi que pour générer du CSS.
