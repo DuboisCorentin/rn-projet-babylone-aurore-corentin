@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
+import Animated, { FadeInRight, FadeInUp, LinearTransition, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ConfirmDeleteSheet } from "@/components/confirm-delete-sheet";
@@ -18,6 +18,10 @@ import { usePhotoHeight } from "@/hooks/use-photo-height";
 import { PersonalRecipe, formatRecipeDate } from "@/models/personal-recipe";
 import { RECIPE_CATEGORY_LABELS } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
+
+// Animations d'entrée, identiques à la fiche du catalogue
+const STEP = 80; // décalage entre deux blocs, en millisecondes
+const DURATION = 550;
 
 // Écran 07b : lecture d'une de mes recettes (en temps réel).
 export default function PersonalRecipeScreen() {
@@ -75,48 +79,78 @@ function PersonalRecipeDetails({
   return (
     <View style={styles.screen}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <Text style={styles.title} accessibilityRole="header">
+        {/* Mêmes animations d'entrée que la fiche d'une recette du catalogue (recipes/[id]) :
+            chaque bloc apparaît l'un après l'autre, décalé de STEP ms */}
+        <Animated.Text
+          entering={FadeInUp.delay(0 * STEP).duration(DURATION)}
+          style={styles.title}
+          accessibilityRole="header"
+        >
           {recipe.title}
-        </Text>
+        </Animated.Text>
 
-        <View style={[styles.photo, { height: photoHeight }]}>
+        <Animated.View
+          entering={FadeInUp.delay(1 * STEP).duration(DURATION)}
+          style={[styles.photo, { height: photoHeight }]}
+        >
           {recipe.imageUrl ? (
             <Image
               source={recipe.imageUrl}
               style={StyleSheet.absoluteFill}
               contentFit="cover"
+              transition={200}
               accessibilityLabel={recipe.title}
             />
           ) : (
             <Text style={styles.noPhoto}>No photo</Text>
           )}
-        </View>
+        </Animated.View>
 
         <View style={styles.tags}>
-          {recipe.categories.map((category) => (
-            <Text key={category} style={styles.categoryTag}>
+          {recipe.categories.map((category, index) => (
+            <Animated.Text
+              key={category}
+              entering={FadeInRight.delay(3 * STEP + index * 80).duration(DURATION)}
+              style={styles.categoryTag}
+            >
               {RECIPE_CATEGORY_LABELS[category]}
-            </Text>
+            </Animated.Text>
           ))}
-          <Text style={styles.date}>Added {formatRecipeDate(recipe.createdAt)}</Text>
+          <Animated.Text
+            entering={FadeInRight.delay(3 * STEP + recipe.categories.length * 80).duration(DURATION)}
+            style={styles.date}
+          >
+            Added {formatRecipeDate(recipe.createdAt)}
+          </Animated.Text>
         </View>
 
-        <RecipeStats
-          origin={recipe.origin}
-          ingredientsCount={recipe.ingredients.length}
-          stepsCount={recipe.steps.length}
-        />
+        <Animated.View entering={FadeInRight.delay(4 * STEP).duration(DURATION)}>
+          <RecipeStats
+            origin={recipe.origin}
+            ingredientsCount={recipe.ingredients.length}
+            stepsCount={recipe.steps.length}
+          />
+        </Animated.View>
 
-        {recipe.ingredients.length > 0 && <IngredientsList ingredients={recipe.ingredients} />}
+        {recipe.ingredients.length > 0 && (
+          <Animated.View entering={FadeInUp.delay(5 * STEP).duration(DURATION)}>
+            <IngredientsList ingredients={recipe.ingredients} />
+          </Animated.View>
+        )}
 
-        <View style={styles.stepsSection}>
+        {/* layout : la section glisse en douceur quand la liste d'ingrédients est repliée */}
+        <Animated.View
+          layout={LinearTransition}
+          entering={FadeInUp.delay(6 * STEP).duration(DURATION)}
+          style={styles.stepsSection}
+        >
           {canCook ? (
             <CookModeCard onPress={cook} />
           ) : (
             <Text style={styles.noSteps}>Add steps to use the cooking mode.</Text>
           )}
           {canCook && <StepsList steps={recipe.steps} />}
-        </View>
+        </Animated.View>
       </ScrollView>
 
       {/* Barre du bas : supprimer, modifier, commencer la cuisine */}
