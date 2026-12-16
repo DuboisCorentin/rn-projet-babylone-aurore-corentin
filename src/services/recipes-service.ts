@@ -1,7 +1,12 @@
 import { Ingredient, Recipe, RECIPE_CATEGORY_LABELS, RecipeCategory, } from "@/models/recipe";
 
 const BASE_URL = "https://www.themealdb.com/api/json/v1/1";
-const RECIPES_URL = `${BASE_URL}/search.php?s=`;
+// La recherche par nom (search.php?s=) est plafonnée à 25 résultats avec la clé
+// de test gratuite "1". La recherche par première lettre (search.php?f=a) ne l'est
+// pas et renvoie les recettes complètes : on interroge les 26 lettres --> donc 26 requetes.
+const RECIPES_BY_LETTER_URL = `${BASE_URL}/search.php?f=`;
+const LOOKUP_URL = `${BASE_URL}/lookup.php?i=`;
+const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 const AREAS_URL = `${BASE_URL}/list.php?a=list`;
 const INGREDIENT_IMAGE_URL = "https://www.themealdb.com/images/ingredients";
 
@@ -82,17 +87,28 @@ function toRecipe(meal: MealResponse): Recipe {
   };
 }
 
-export async function fetchRecipes(): Promise<Recipe[]> {
-  const response = await fetch(RECIPES_URL);
-  if (!response.ok) 
+async function fetchMeals(url: string): Promise<MealResponse[]> {
+  const response = await fetch(url);
+  if (!response.ok)
     throw new Error(`Erreur HTTP ${response.status}`);
   const data: MealsResponse = await response.json();
-  return (data.meals ?? []).map(toRecipe);
+  return data.meals ?? []; // null quand aucune recette ne commence par cette lettre
 }
 
-export async function fetchSingleRecipe(id:string): Promise<Recipe | undefined> {
-  const recipes = await fetchRecipes();
-  return recipes.find((recipe) => recipe.id === id); // Return uniquement la recette qui correspond à l'id donné en paramètres. 
+// Tout le catalogue (~800 recettes) : les 26 requêtes partent en même temps
+// (Promise.all) au lieu de s'attendre l'une l'autre. Si l'une échoue, tout échoue
+// et l'écran affiche l'erreur avec le bouton Retry.
+export async function fetchRecipes(): Promise<Recipe[]> {
+  const mealsByLetter = await Promise.all(
+    LETTERS.map((letter) => fetchMeals(`${RECIPES_BY_LETTER_URL}${letter}`)),
+  );
+  return mealsByLetter.flat().map(toRecipe);
+}
+
+// Une seule recette par son id (page détail) : pas besoin de recharger tout le catalogue
+export async function fetchSingleRecipe(id: string): Promise<Recipe | undefined> {
+  const meals = await fetchMeals(`${LOOKUP_URL}${encodeURIComponent(id)}`);
+  return meals.length > 0 ? toRecipe(meals[0]) : undefined;
 }
 
 

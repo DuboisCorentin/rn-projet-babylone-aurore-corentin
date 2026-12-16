@@ -1,5 +1,6 @@
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
+import { CatalogSkeleton } from "@/components/catalog-skeleton";
 import { RecipeCard } from "@/components/recipe-card";
 import { RecipeFiltersBar } from "@/components/recipe-filters-bar";
 import { StateMessage } from "@/components/state-message";
@@ -32,8 +33,9 @@ export default function CatalogScreen() {
   const openRecipe = (id: string) =>
     router.push({ pathname: "/recipes/[id]", params: { id } });
 
+  // Squelette animé (même disposition que la page) pendant le chargement du catalogue
   if (state.status === "loading") {
-    return <StateMessage variant="loading" />;
+    return <CatalogSkeleton />;
   }
 
   if (state.status === "error") {
