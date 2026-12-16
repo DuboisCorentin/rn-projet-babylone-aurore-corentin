@@ -74,7 +74,7 @@ function toTags(apiTags: string | null): string[] | undefined {
 }
 
 // Traduit une réponse de l'API dans le vocabulaire du modèle
-function toRecipe(meal: MealResponse): Recipe {
+function toRecipe(meal: MealResponse, toOrigin: OriginNormalizer): Recipe {
   return {
     id: meal.idMeal,
     title: meal.strMeal,
@@ -83,7 +83,7 @@ function toRecipe(meal: MealResponse): Recipe {
     ingredients: toIngredients(meal),
     steps: toSteps(meal.strInstructions),
     tags: toTags(meal.strTags),
-    origin: meal.strArea ?? undefined,
+    origin: toOrigin(meal.strArea),
   };
 }
 
@@ -96,35 +96,60 @@ async function fetchMeals(url: string): Promise<MealResponse[]> {
 }
 
 // Tout le catalogue (~800 recettes) : les 26 requêtes partent en même temps
-// (Promise.all) au lieu de s'attendre l'une l'autre. Si l'une échoue, tout échoue
-// et l'écran affiche l'erreur avec le bouton Retry.
+// (Promise.all) au lieu de s'attendre l'une l'autre. Si l'une échoue, tout échoue et l'écran affiche
+// l'erreur avec le bouton Retry.
 export async function fetchRecipes(): Promise<Recipe[]> {
-  const mealsByLetter = await Promise.all(
-    LETTERS.map((letter) => fetchMeals(`${RECIPES_BY_LETTER_URL}${letter}`)),
-  );
-  return mealsByLetter.flat().map(toRecipe);
+  const [areas, ...mealsByLetter] = await Promise.all([
+    fetchAreaList(),
+    ...LETTERS.map((letter) => fetchMeals(`${RECIPES_BY_LETTER_URL}${letter}`)),
+  ]);
+  const toOrigin = createOriginNormalizer(areas);
+  return mealsByLetter.flat().map((meal) => toRecipe(meal, toOrigin));
 }
 
 // Une seule recette par son id (page détail) : pas besoin de recharger tout le catalogue
 export async function fetchSingleRecipe(id: string): Promise<Recipe | undefined> {
-  const meals = await fetchMeals(`${LOOKUP_URL}${encodeURIComponent(id)}`);
-  return meals.length > 0 ? toRecipe(meals[0]) : undefined;
+  const [areas, meals] = await Promise.all([
+    fetchAreaList(),
+    fetchMeals(`${LOOKUP_URL}${encodeURIComponent(id)}`),
+  ]);
+  return meals.length > 0 ? toRecipe(meals[0], createOriginNormalizer(areas)) : undefined;
 }
 
 
 //***********************************COUNTRIES***********************************//
 
+type AreaResponse = { strArea: string; strCountry: string };
+
 type AreasResponse = {
-  meals: { strArea: string }[] | null;
+  meals: AreaResponse[] | null;
 };
 
-export async function fetchAreas(): Promise<string[]> {
+// Transforme le strArea d'une recette en adjectif de la liste des pays
+type OriginNormalizer = (strArea: string | null) => string | undefined;
+
+async function fetchAreaList(): Promise<AreaResponse[]> {
   const response = await fetch(AREAS_URL);
   if (!response.ok)
     throw new Error(`Erreur HTTP ${response.status}`);
   const data: AreasResponse = await response.json();
-  const areas = (data.meals ?? [])
-    .map((meal) => meal.strArea)
+  return data.meals ?? [];
+}
+
+// L'API n'est pas cohérente : la liste des pays donne l'adjectif ("French") mais
+// certaines recettes ont le nom du pays dans strArea ("France", "United States"…).
+function createOriginNormalizer(areas: AreaResponse[]): OriginNormalizer {
+  // {strArea: "French", strCountry: "France"}
+  const adjectiveByCountry = new Map(areas.map((area) => [area.strCountry, area.strArea]));
+  return (strArea) => {
+    if (!strArea || strArea === "Unknown") return undefined;
+    return adjectiveByCountry.get(strArea) ?? strArea;
+  };
+}
+
+export async function fetchAreas(): Promise<string[]> {
+  const areas = (await fetchAreaList())
+    .map((area) => area.strArea)
     .filter((area) => area !== "Unknown");
   // L'API renvoie des doublons : un même adjectif pour deux pays
   // ("Dominican" = Dominique et République dominicaine, "Congolese"…).
