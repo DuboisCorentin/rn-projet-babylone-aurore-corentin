@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CategoryTags } from "@/components/category-tags";
 import { CountrySelect } from "@/components/country-select";
+import { PhotoField } from "@/components/photo-field";
+import { PhotoPickerController } from "@/hooks/use-photo-picker";
 import { IngredientRow, RecipeFormController, StepRow } from "@/hooks/use-recipe-form";
 import { RECIPE_LIMITS } from "@/models/personal-recipe";
 import { COLORS } from "@/theme/colors";
@@ -23,13 +25,14 @@ const SIDE_PADDING = 20;
 type RecipeFormProps = {
   form: RecipeFormController; // état + actions renvoyés par useRecipeForm
   countries: string[]; // liste TheMealDB pour « Origin »
+  photo: PhotoPickerController; // choix de la photo (usePhotoPicker)
   onClose: () => void;
   onSave: () => void;
 };
 
 // Formulaire de l'écran 08, commun à la création et à la modification.
 // Composant contrôlé : il affiche form.values et appelle les actions du hook.
-export function RecipeForm({ form, countries, onClose, onSave }: RecipeFormProps) {
+export function RecipeForm({ form, countries, photo, onClose, onSave }: RecipeFormProps) {
   const insets = useSafeAreaInsets();
   const { values } = form;
   if (!values) return null;
@@ -39,7 +42,8 @@ export function RecipeForm({ form, countries, onClose, onSave }: RecipeFormProps
   if (missingRequired) hint = "Add a title and at least one category";
   else if (!form.isValid) hint = form.errors[0];
 
-  const canSave = form.isValid && !form.saving;
+  // pas d'enregistrement pendant la compression de la photo
+  const canSave = form.isValid && !form.saving && !photo.processing;
   let saveLabel = form.isEditing ? "Save changes" : "Save recipe";
   if (form.saving) saveLabel = "Saving...";
 
@@ -55,6 +59,12 @@ export function RecipeForm({ form, countries, onClose, onSave }: RecipeFormProps
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
+        <PhotoField
+          imageUrl={values.imageUrl}
+          photo={photo}
+          onRemove={() => form.setImageUrl(undefined)}
+        />
+
         <Field label="Title">
           <TextInput
             value={values.title}

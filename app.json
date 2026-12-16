@@ -30,6 +30,14 @@
           "image": "./assets/images/logo.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to add a picture of your recipe.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use your camera to take a picture of your recipe.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

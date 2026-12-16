@@ -9,6 +9,7 @@ export const RECIPE_LIMITS = {
   step: 1000,
   ingredients: 50,
   steps: 50,
+  image: 900_000, // taille max de la photo en base64 (un document Firestore fait 1 Mio max)
 } as const;
 
 export type PersonalIngredient = {
@@ -100,6 +101,8 @@ export function validateRecipeInput(input: PersonalRecipeInput): string[] {
     errors.push(`Ingredient names must be at most ${RECIPE_LIMITS.ingredientName} characters.`);
   if (r.ingredients.some((i) => (i.measure?.length ?? 0) > RECIPE_LIMITS.ingredientMeasure))
     errors.push(`Quantities must be at most ${RECIPE_LIMITS.ingredientMeasure} characters.`);
+  if ((r.imageUrl?.length ?? 0) > RECIPE_LIMITS.image)
+    errors.push("The photo is too large. Try another one.");
   if (r.steps.length > RECIPE_LIMITS.steps)
     errors.push(`At most ${RECIPE_LIMITS.steps} steps.`);
   if (r.steps.some((s) => s.length > RECIPE_LIMITS.step))

@@ -2,12 +2,14 @@ import { router } from "expo-router";
 
 import { RecipeForm } from "@/components/recipe-form";
 import { useAreas } from "@/hooks/use-areas";
+import { usePhotoPicker } from "@/hooks/use-photo-picker";
 import { useRecipeForm } from "@/hooks/use-recipe-form";
 
 // Écran 08 (création) : formulaire vide.
 export default function NewPersonalRecipeScreen() {
   const form = useRecipeForm();
   const countries = useAreas();
+  const photo = usePhotoPicker(form.setImageUrl);
 
   const close = () => {
     if (router.canGoBack()) router.back();
@@ -21,5 +23,5 @@ export default function NewPersonalRecipeScreen() {
     if (id) router.replace({ pathname: "/personal-recipes/[id]", params: { id } });
   };
 
-  return <RecipeForm form={form} countries={countries} onClose={close} onSave={save} />;
+  return <RecipeForm form={form} countries={countries} photo={photo} onClose={close} onSave={save} />;
 }
