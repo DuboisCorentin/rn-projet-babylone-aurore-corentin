@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "rn-projet-babylone-aurore-corentin",
+    "name": "Recipe Diaries",
     "slug": "rn-projet-babylone-aurore-corentin",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -44,6 +44,7 @@
       "expo-web-browser"
     ],
     "experiments": {
+      "baseUrl": "/rn-projet-babylone-aurore-corentin",
       "typedRoutes": true,
       "reactCompiler": true
     }
