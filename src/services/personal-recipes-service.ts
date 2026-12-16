@@ -1,4 +1,5 @@
 import { PersonalIngredient, PersonalRecipe, PersonalRecipeInput, cleanRecipeInput } from "@/models/personal-recipe";
+import { FirebaseError } from "firebase/app";
 import { RECIPE_CATEGORIES, RecipeCategory } from "@/models/recipe";
 import {
   DocumentData,
@@ -124,4 +125,21 @@ export async function updatePersonalRecipe(userid: string, recipeId: string, inp
 
 export async function deletePersonalRecipe(userid: string, recipeId: string) {
   await deleteDoc(recipeRef(userid, recipeId));
+}
+
+// Traduit une erreur Firestore en message affichable à l'utilisateur.
+export function recipeErrorMessage(error: unknown): string {
+  const code = error instanceof FirebaseError ? error.code : "";
+  switch (code) {
+    case "permission-denied":
+      return "You are not allowed to do this. Check the recipe and try again.";
+    case "unavailable":
+      return "You seem to be offline. Check your connection and try again.";
+    case "not-found":
+      return "This recipe no longer exists.";
+    case "invalid-argument":
+      return "The recipe is too large. Try a smaller photo.";
+    default:
+      return "An error has occurred. Please try again.";
+  }
 }
