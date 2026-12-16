@@ -54,6 +54,10 @@ function RootStack() {
           options={{ title: "New recipe", presentation: "modal", headerShown: false }}
         />
         <Stack.Screen
+          name="personal-recipes/[id]/cook"
+          options={{ title: "Cooking mode", presentation: "fullScreenModal", headerShown: false }}
+        />
+        <Stack.Screen
           name="personal-recipes/[id]/edit"
           options={{ title: "Edit recipe", presentation: "modal", headerShown: false }}
         />

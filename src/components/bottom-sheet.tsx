@@ -1,6 +1,6 @@
 import { COLORS } from "@/theme/colors";
 import { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
   SharedValue,
   useAnimatedStyle,
@@ -23,6 +23,11 @@ export function BottomSheet({
   onClose,
   children,
 }: BottomSheetProps) {
+  // Sur tablette / web, une sheet sur toute la largeur étire les boutons :
+  // on la centre avec une largeur max et on arrondit les 4 coins.
+  const { width } = useWindowDimensions();
+  const isWide = width >= 640;
+
   const height = useSharedValue(0);
   const progress = useDerivedValue(() =>
     withTiming(isOpen.value ? 0 : 1, { duration }),
@@ -49,9 +54,10 @@ export function BottomSheet({
         onLayout={(e) => {
           height.value = e.nativeEvent.layout.height;
         }}
-        style={[styles.sheet, sheetStyle]}
+        style={[styles.sheet, isWide && styles.sheetWide, sheetStyle]}
       >
-        <View style={styles.handle}></View>
+        {/* la poignée n'a de sens que pour une sheet collée au bas de l'écran */}
+        {!isWide && <View style={styles.handle}></View>}
         {children}
       </Animated.View>
     </>
@@ -79,6 +85,15 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingTop: 12,
     gap: 12,
+  },
+  sheetWide: {
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
+    marginHorizontal: "auto", // centre la sheet (position absolute + left/right à 0)
+    bottom: 24,
+    borderRadius: 24,
+    paddingTop: 24,
   },
   handle: {
     width: 40,
