@@ -91,6 +91,4 @@ Organisation (MVC) :
 
 ## Utilisation de l'IA
 
-Pour la partie « Mes recettes », Babylone a utilisé Claude Code (Anthropic) comme assistant : plan d'implémentation, écriture du code étape par étape, puis relecture, tests sur téléphone et sur le web, et corrections par Babylone.
-
-Corentin : Utilisation de Claude Code pour comprendre les concepts et le fonctionnement de React Native, relire, tester et débugger le code ainsi que pour générer du CSS.
+Utilisation de Claude Code pour comprendre les concepts et le fonctionnement de React Native, relire, tester et débugger le code ainsi que pour générer du CSS. Nous l'avons avant tout utilisé comme assistant : plan d'implémentation avec une écriture du code étape par étape, une fois qu'on a tout verifier en posant plusieurs questions et en comprenant ce que Claude va faire, on passe ensuite sur les tests (téléphone et sur le web), et corrections. Nous avons constaté qu'après chaque feature, nous devions tout de meme tester l'application mobile et web de nous meme car, notamment avec l'authentification mise en place, l'IA n'avait pas de visuel sur lesquels s'appuyer (coincé à la page connexion/inscription). 
