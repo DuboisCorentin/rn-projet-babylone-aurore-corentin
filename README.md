@@ -92,16 +92,16 @@ Opérations :
 Écrans :
 
 - **My recipes - History and Add** (`src/app/(tabs)/personal-recipes.tsx`) : historique des recettes créées, bouton « Create a recipe », modifier ou supprimer chaque recette (avec confirmation).
-  <img width="1892" height="958" alt="image" src="https://github.com/user-attachments/assets/1ba53a8b-2b76-4441-bb8d-98aef6be5cd7" />
-  <img width="1206" height="2622" alt="image" src="https://github.com/user-attachments/assets/b634e0a5-50ba-4fa7-b431-d46472fe2933" />
+  <img width="600" alt="image" src="https://github.com/user-attachments/assets/1ba53a8b-2b76-4441-bb8d-98aef6be5cd7" />
+  <img width="250" alt="image" src="https://github.com/user-attachments/assets/b634e0a5-50ba-4fa7-b431-d46472fe2933" />
 
 - **My recipe** (`src/app/personal-recipes/[id]/index.tsx`) : lecture d'une recette (photo, catégories, origine, ingrédients, étapes), mise à jour en temps réel.
-  <img width="1907" height="975" alt="image" src="https://github.com/user-attachments/assets/fda464e9-f317-49ca-a527-c3beb7fc3ce0" />
-  <img width="1206" height="2622" alt="image" src="https://github.com/user-attachments/assets/868a7301-fda7-42bf-b27a-aca675a866c6" />
+  <img width="600" alt="image" src="https://github.com/user-attachments/assets/fda464e9-f317-49ca-a527-c3beb7fc3ce0" />
+  <img width="250" alt="image" src="https://github.com/user-attachments/assets/868a7301-fda7-42bf-b27a-aca675a866c6" />
 
 - **New / Edit recipe Form** (`src/app/personal-recipes/new.tsx`, `src/app/personal-recipes/[id]/edit.tsx`) : formulaire de création et de modification, validation (titre et au moins une catégorie), message en cas d'échec d'écriture.
-  <img width="1876" height="967" alt="image" src="https://github.com/user-attachments/assets/855d6043-d9cc-41ba-a07f-b8768d407769" />
-  <img width="1206" height="2622" alt="image" src="https://github.com/user-attachments/assets/825a3bef-c967-4e9a-953d-ceedf0eec43b" />
+  <img width="600" alt="image" src="https://github.com/user-attachments/assets/855d6043-d9cc-41ba-a07f-b8768d407769" />
+  <img width="250" alt="image" src="https://github.com/user-attachments/assets/825a3bef-c967-4e9a-953d-ceedf0eec43b" />
 
 - **Mode cuisine** (`src/app/personal-recipes/[id]/cook.tsx`) : les étapes une par une en grand, ingrédients de l'étape, minuteur quand l'étape contient une durée (« 15 min », « 1 h »).
 
