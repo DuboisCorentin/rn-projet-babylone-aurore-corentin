@@ -4,7 +4,9 @@ Recipe Diaries in React Native
 
 ## Subject
 
-Recipes diaries
+## Subject
+
+Recipe Diaries est un carnet de recettes multiplateforme (web et mobile) construit avec Expo et React Native. On y parcourt le catalogue de TheMealDB (environ 790 recettes) avec une recherche et des filtres par catégorie et par pays. On peut aussi garder ses recettes favorites avec des notes, et créer ses propres recettes avec une photo et un mode cuisine pas à pas. Les comptes et les données de chaque utilisateur sont gérés avec Firebase (authentification par e-mail et Firestore en temps réel).
 
 **Version web déployée** : https://duboiscorentin.github.io/rn-projet-babylone-aurore-corentin/
 
