@@ -158,7 +158,6 @@ Le bouton pour supprimer son compte fait apparaitre un 'bottom sheet' pour entre
 
 
 ### "Favoris"
-`https://duboiscorentin.github.io/rn-projet-babylone-aurore-corentin/favorites`
 
 - **Favorites** (`src/app/(tabs)/favorites.tsx`) : toutes les recettes mises en favori, avec leur nombre. Un appui sur la photo ouvre le détail de la recette, le cœur la retire des favoris. Messages de chargement, d'erreur (avec « Retry ») et de liste vide.
 - **Note personnelle** (`src/components/favorite-note-modal.tsx`) : une fenêtre permet d'ajouter, de modifier ou d'effacer une note sur chaque favori (300 caractères max).
@@ -177,6 +176,9 @@ Choix techniques :
 - **Deux affichages** : sur téléphone, une `SectionList` groupée par catégorie ; sur tablette et ordinateur, une grille de 2 ou 3 colonnes (`FlatList`), car un groupe par catégorie laissait des espaces vides.
 - **Protection contre les doubles clics** : une seule écriture à la fois par recette.
 - **Animations** (Reanimated) : apparition et retrait des cartes, compteur, fenêtre de note et boutons.
+
+- <img width="1500" height="802" alt="image" src="https://github.com/user-attachments/assets/de005dda-8e7f-4275-9119-ccac2cc8eec8" />
+
 
 Organisation (MVC) :
 
