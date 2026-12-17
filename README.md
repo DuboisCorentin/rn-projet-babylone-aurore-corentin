@@ -52,12 +52,12 @@ Une recette créée par l'utilisateur. L'id du document est généré par Firest
 
 Opérations (`src/services/personal-recipes-service.ts`) :
 
-- **Créer** : écran 08, `addDoc` avec `serverTimestamp()`.
-- **Lire** : écran 07 (liste triée par `createdAt` décroissant) et écran 07b (une recette), en temps réel avec `onSnapshot`.
-- **Modifier** : écran 08, `updateDoc` ; un champ facultatif vidé (photo, origine) est supprimé avec `deleteField()`.
-- **Supprimer** : écrans 07 et 07b, `deleteDoc` après une confirmation.
+- **Créer** : `addDoc` avec `serverTimestamp()`.
+- **Lire** : liste triée par `createdAt` décroissant et écran d'une recette, en temps réel avec `onSnapshot`.
+- **Modifier** : `updateDoc` ; un champ facultatif vidé (photo, origine) est supprimé avec `deleteField()`.
+- **Supprimer** : `deleteDoc` après une confirmation.
 
-Pourquoi la photo est en base64 dans Firestore : Firebase Storage demande le plan payant (Blaze). La photo est donc réduite (1000 px max) et compressée en JPEG avant l'envoi (`src/services/photo-service.ts`), pour rester sous la limite de 1 Mio d'un document Firestore.
+Pourquoi la photo est en base64 dans Firestore : Firebase Storage demande le plan payant. La photo est donc réduite (1000 px max) et compressée en JPEG avant l'envoi (`src/services/photo-service.ts`), pour rester sous la limite de 1 Mio d'un document Firestore.
 
 Règles de sécurité (`firestore.rules`) : seul le propriétaire (`request.auth.uid == userId`) peut lire, créer, modifier ou supprimer ses recettes. À la création et à la modification, les règles vérifient aussi les champs autorisés, les types, les tailles maximales, au moins une catégorie, et des dates égales à l'heure du serveur. Les mêmes limites sont dans `RECIPE_LIMITS` (`src/models/personal-recipe.ts`) pour la validation côté application.
 
@@ -81,7 +81,28 @@ Opérations :
 ## Fonctionnalités
 
 ### Catalog 
+
+
+### "Catalog" - Catalogue de recettes
 `https://duboiscorentin.github.io/rn-projet-babylone-aurore-corentin/`
+
+Écrans (onglet **Home**) :
+
+- **Home** (`src/app/(tabs)/index.tsx`, URL `/`) : toutes les recettes de TheMealDB (environ 790), recherche texte (titre, catégorie, ingrédients) et filtres combinables par catégorie et par pays, compteur de recettes, squelette animé pendant le chargement, message d'erreur avec « Retry », message quand aucune recette ne correspond.
+
+<img width="600" alt="image" src="https://github.com/user-attachments/assets/092e1e62-e1b8-4c4f-a88d-1bd40defc59b" />
+<img width="250" alt="image" src="https://github.com/user-attachments/assets/709e8bb3-e4d5-408f-b5c3-8d620d4e03b4" /><img width="250" alt="image" src="https://github.com/user-attachments/assets/c290fd0b-5c02-4af3-8f85-2d3d0d2414a5" /><img width="250" alt="image" src="https://github.com/user-attachments/assets/5cc53ded-e0f4-4870-9cea-4897e43c5a7d" /><img width="250" alt="image" src="https://github.com/user-attachments/assets/55f721b7-131f-4f2a-804b-bff4af9082b4" />
+  
+- **Carte d'une recette** (`src/components/recipe-card.tsx`) : un appui ouvre le détail (`/recipes/[id]`), le cœur ajoute ou retire la recette des favoris.
+
+Affichage responsive : grille de 3 colonnes sur ordinateur, 2 sur tablette, liste d'une colonne sur téléphone, selon la largeur de l'écran (`useColumns`, `useWindowDimensions`).
+
+Organisation (MVC) :
+
+- **Modèle** (`src/models/recipe.ts`) : types `Recipe`, `Ingredient`, `RecipeCategory`, `RecipeFilters` et la fonction pure `matchesFilters` (filtre catégories + pays + texte, sans accents ni majuscules), sans React ni `fetch`.
+- **Service** (`src/services/recipes-service.ts`) : le seul fichier qui appelle TheMealDB avec `fetch`, teste `response.ok`, type la réponse (`MealResponse`) et la convertit en modèle `Recipe` (`toRecipe`).
+- **Hooks** (`use-recipes`, `use-recipe-filters`, `use-areas`, `use-columns`) : l'état du chargement (union `loading | error | success`) avec `reload` pour le bouton « Retry », l'état des filtres et la liste visible qui en découle, la liste des pays, le nombre de colonnes.
+- **Composants** (`recipe-card`, `recipe-filters-bar`, `category-tags`, `country-select`, `catalog-skeleton`, `state-message`) : affichage seulement, sans appel à l'API.
 
 
 ### "Mes recettes" - Recettes personnelles
@@ -98,12 +119,14 @@ Opérations :
   <img width="250" alt="image" src="https://github.com/user-attachments/assets/868a7301-fda7-42bf-b27a-aca675a866c6" />
 
 - **New / Edit recipe Form** (`src/app/personal-recipes/new.tsx`, `src/app/personal-recipes/[id]/edit.tsx`) : formulaire de création et de modification, validation (titre et au moins une catégorie), message en cas d'échec d'écriture.
+  
   <img width="600" alt="image" src="https://github.com/user-attachments/assets/855d6043-d9cc-41ba-a07f-b8768d407769" />
   <img width="250" alt="image" src="https://github.com/user-attachments/assets/825a3bef-c967-4e9a-953d-ceedf0eec43b" />
 
 - **Mode cuisine** (`src/app/personal-recipes/[id]/cook.tsx`) : les étapes une par une en grand, ingrédients de l'étape, minuteur quand l'étape contient une durée (« 15 min », « 1 h »).
 
 Photo du plat : appareil photo ou galerie sur mobile et tablette, explorateur de fichiers sur le web (`expo-image-picker`), puis compression (`expo-image-manipulator`).
+
 
 ### "Connexion et Inscription"
 `https://duboiscorentin.github.io/rn-projet-babylone-aurore-corentin/personal-recipes/signin` (signin / signup)
