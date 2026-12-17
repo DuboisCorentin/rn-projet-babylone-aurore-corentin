@@ -157,6 +157,33 @@ Le bouton pour supprimer son compte fait apparaitre un 'bottom sheet' pour entre
 <img width="250" alt="image" src="https://github.com/user-attachments/assets/06678f8d-6c82-425a-874b-f55bf4723241" />
 
 
+### "Favoris"
+`https://duboiscorentin.github.io/rn-projet-babylone-aurore-corentin/favorites`
+
+- **Favorites** (`src/app/(tabs)/favorites.tsx`) : toutes les recettes mises en favori, avec leur nombre. Un appui sur la photo ouvre le détail de la recette, le cœur la retire des favoris. Messages de chargement, d'erreur (avec « Retry ») et de liste vide.
+- **Note personnelle** (`src/components/favorite-note-modal.tsx`) : une fenêtre permet d'ajouter, de modifier ou d'effacer une note sur chaque favori (300 caractères max).
+
+Comment ça marche :
+
+1. L'utilisateur touche le cœur d'une recette : `toggleFavorite` ajoute le favori, ou le retire s'il existe déjà.
+2. Le favori est enregistré dans Firestore, sur le compte de l'utilisateur : il est toujours là après la fermeture de l'application, et sur ses autres appareils.
+3. `onSnapshot` prévient l'application du changement : le cœur, la liste et le compteur se mettent à jour tout seuls.
+
+Choix techniques :
+
+- **Context partagé** : le catalogue et l'écran Favorites utilisent la même liste. Sans lui, chaque écran aurait sa propre copie.
+- **Copie du titre, de l'image et de la catégorie** dans le favori : la liste s'affiche sans rappeler TheMealDB pour chaque recette.
+- **Id de la recette comme id du document** : une recette ne peut pas être deux fois en favori.
+- **Deux affichages** : sur téléphone, une `SectionList` groupée par catégorie ; sur tablette et ordinateur, une grille de 2 ou 3 colonnes (`FlatList`), car un groupe par catégorie laissait des espaces vides.
+- **Protection contre les doubles clics** : une seule écriture à la fois par recette.
+- **Animations** (Reanimated) : apparition et retrait des cartes, compteur, fenêtre de note et boutons.
+
+Organisation (MVC) :
+
+- **Modèle** (`src/models/favorite.ts`) : type `Favorite`, création d'un favori à partir d'une recette et regroupement par catégorie, sans React ni Firebase.
+- **Service** (`src/services/favorites-service.ts`) : le seul fichier des favoris qui appelle Firestore.
+- **Context et hook** (`use-favorites-context`, `use-favorites`) : la liste des favoris et les actions (ajouter, retirer, modifier la note), disponibles dans toute l'application.
+- **Composants** (`favorite-card`, `favorite-note-modal`, `favorites-count`, `pressable-scale`) : affichage, sans appel à Firebase.
 
 Organisation (MVC) :
 
