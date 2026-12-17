@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useEffect, useState } from "react";
+import { createContext, ReactNode, useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/hooks/use-auth";
 import { createFavorite, Favorite } from "@/models/favorite";
@@ -33,6 +33,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const pending = useRef(new Set<string>());
 
   useEffect(() => {
     if (!userid) return;
@@ -61,38 +62,37 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     return favorites.some((favorite) => favorite.recipeId === recipeId);
   }
 
-  async function addFavorite(recipe: Recipe) {
-    if (!userid || loading || error) return "Your favorites are not available.";
-    if (isFavorite(recipe.id)) return "";
+  async function save(recipeId: string, action: (userid: string) => Promise<void>) {
+    if (error) return error;
+    if (!userid || loading) return "Your favorites are still loading.";
+    const key = `${userid}/${recipeId}`;
+    if (pending.current.has(key)) return "Please wait, a change is in progress.";
+    pending.current.add(key);
     try {
-      await saveFavorite(userid, createFavorite(recipe));
+      await action(userid);
       return "";
     } catch (err) {
       return favoriteErrorMessage(err);
+    } finally {
+      pending.current.delete(key);
     }
+  }
+
+  async function addFavorite(recipe: Recipe) {
+    if (isFavorite(recipe.id)) return "";
+    return save(recipe.id, (uid) => saveFavorite(uid, createFavorite(recipe)));
   }
 
   async function removeFavorite(recipeId: string) {
-    if (!userid) return "You must be signed in.";
-    try {
-      await deleteFavorite(userid, recipeId);
-      return "";
-    } catch (err) {
-      return favoriteErrorMessage(err);
-    }
+    return save(recipeId, (uid) => deleteFavorite(uid, recipeId));
   }
 
   async function updateNote(recipeId: string, note: string) {
-    if (!userid) return "You must be signed in.";
-    try {
-      await saveFavoriteNote(userid, recipeId, note);
-      return "";
-    } catch (err) {
-      return favoriteErrorMessage(err);
-    }
+    return save(recipeId, (uid) => saveFavoriteNote(uid, recipeId, note));
   }
 
-  function toggleFavorite(recipe: Recipe) {
+  async function toggleFavorite(recipe: Recipe) {
+    if (pending.current.has(`${userid}/${recipe.id}`)) return "";
     return isFavorite(recipe.id) ? removeFavorite(recipe.id) : addFavorite(recipe);
   }
 

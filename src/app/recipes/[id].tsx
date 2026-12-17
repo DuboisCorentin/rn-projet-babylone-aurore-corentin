@@ -19,10 +19,10 @@ const DURATION_BETWEEN_SECTIONS_ANIMATIONS = 80; // en millisecondes
 
 export default function RecipePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const state = useRecipe(id);
+  const { state, retry } = useRecipe(id);
 
   if (state.status === "loading") return <StateMessage variant="loading" />;
-  if (state.status === "error") return <StateMessage variant="loading" />;
+  if (state.status === "error") return <StateMessage variant="error" message={state.message} onRetry={retry} />;
   return <RecipeDetails recipe={state.recipe} />;
 }
 
@@ -115,6 +115,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   content: {
+    width: "100%", // sans ça, alignSelf réduit la page à la largeur de son texte
     paddingHorizontal: 20,
     maxWidth: 720,
     alignSelf: "center",

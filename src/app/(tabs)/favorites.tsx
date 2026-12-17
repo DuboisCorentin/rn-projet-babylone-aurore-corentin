@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, SectionList, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 
 import { FavoriteCard } from "@/components/favorite-card";
 import { FavoriteNoteModal } from "@/components/favorite-note-modal";
@@ -23,6 +24,7 @@ export default function FavoritesScreen() {
   async function remove(recipeId: string) {
     const message = await removeFavorite(recipeId);
     setRemoveError(message);
+    return message;
   }
 
   function openRecipe(id: string) {
@@ -31,14 +33,14 @@ export default function FavoritesScreen() {
 
   function renderFavorite({ item }: { item: Favorite }) {
     return (
-      <View style={[styles.cell, { width: `${100 / columns}%` }]}>
+      <Animated.View entering={FadeIn.duration(200)} style={[styles.cell, { width: `${100 / columns}%` }]}>
         <FavoriteCard
           favorite={item}
           onOpen={() => openRecipe(item.recipeId)}
           onEditNote={() => setEditing(item)}
           onRemove={() => remove(item.recipeId)}
         />
-      </View>
+      </Animated.View>
     );
   }
 

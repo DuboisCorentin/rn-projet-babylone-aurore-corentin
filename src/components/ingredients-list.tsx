@@ -3,12 +3,16 @@ import { COLORS } from "@/theme/colors";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   FadeIn,
   FadeOut,
   LinearTransition,
 } from "react-native-reanimated";
+
+// Sur le web, LinearTransition étire le bloc (texte déformé) et FadeOut laisse une copie
+// de la liste par-dessus les étapes pendant le repli : on les garde seulement sur mobile
+const isWeb = Platform.OS === "web";
 
 type IngredientsListProps = {
   ingredients: Ingredient[]; // Les ingrédients
@@ -28,7 +32,7 @@ export function IngredientsList({ ingredients }: IngredientsListProps) {
   };
 
   return (
-    <Animated.View layout={LinearTransition} style={styles.container}>
+    <Animated.View layout={isWeb ? undefined : LinearTransition} style={styles.container}>
       {/* layout anime un élément dès que sa taille ou sa position est modifée */}
       <Pressable style={styles.header} onPress={() => setIsOpen(!isOpen)}>
         <Text style={styles.title}>Ingredients</Text>
@@ -40,7 +44,7 @@ export function IngredientsList({ ingredients }: IngredientsListProps) {
       </Pressable>
 
       {isOpen ? (
-        <Animated.View entering={FadeIn} exiting={FadeOut}>
+        <Animated.View entering={FadeIn} exiting={isWeb ? undefined : FadeOut}>
           {ingredients.map((ingredient, index) => {
             const isChecked = checked.includes(index);
             return (
@@ -143,6 +147,9 @@ const styles = StyleSheet.create({
     textDecorationLine: "line-through", // barre le texte
   },
   measure: {
+    flexShrink: 1, // une longue quantité passe à la ligne au lieu d'écraser le nom
+    maxWidth: "40%",
+    textAlign: "right",
     fontSize: 14,
     color: COLORS.grey,
   },

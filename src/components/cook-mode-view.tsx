@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -59,50 +59,52 @@ export function CookModeView({ recipeTitle, cook, onQuit }: CookModeViewProps) {
           ))}
         </View>
 
-        {/* key : l'étape réapparaît en fondu à chaque changement */}
-        <Animated.View key={cook.index} entering={FadeIn.duration(250)} style={styles.step}>
-          <Text style={styles.kicker}>{recipeTitle.toUpperCase()}</Text>
-          <Text style={styles.stepText}>{current.text}</Text>
+        {/* Une étape longue défile : les boutons du bas restent toujours visibles.
+            key : chaque étape recommence en haut */}
+        <ScrollView key={cook.index} style={styles.scroll}>
+          {/* l'étape réapparaît en fondu à chaque changement */}
+          <Animated.View entering={FadeIn.duration(250)} style={styles.step}>
+            <Text style={styles.kicker}>{recipeTitle.toUpperCase()}</Text>
+            <Text style={styles.stepText}>{current.text}</Text>
 
-          {current.ingredients.length > 0 && (
-            <View style={styles.tags}>
-              {current.ingredients.map((name) => (
-                <Text key={name} style={styles.tag}>
-                  {name}
-                </Text>
-              ))}
-            </View>
-          )}
-
-          {current.timerSeconds > 0 && (
-            <View style={styles.timer}>
-              <View style={styles.timerTexts}>
-                <Text style={styles.timerValue}>{formatTimer(cook.remaining)}</Text>
-                <Text style={styles.timerLabel}>{cook.timeUp ? "Time's up!" : "Timer"}</Text>
+            {current.ingredients.length > 0 && (
+              <View style={styles.tags}>
+                {current.ingredients.map((name) => (
+                  <Text key={name} style={styles.tag}>
+                    {name}
+                  </Text>
+                ))}
               </View>
-              <Pressable
-                onPress={cook.toggleTimer}
-                accessibilityRole="button"
-                accessibilityLabel={cook.running ? "Pause the timer" : "Start the timer"}
-                style={({ pressed }) => [styles.timerButton, pressed && styles.pressed]}
-              >
-                <Ionicons
-                  name={cook.running ? "pause" : cook.timeUp ? "refresh" : "play"}
-                  size={20}
-                  color={COLORS.orange}
-                />
-              </Pressable>
-            </View>
-          )}
+            )}
 
-          {cook.finished && (
-            <Text style={styles.finished} accessibilityRole="alert">
-              Enjoy your meal! 🎉
-            </Text>
-          )}
-        </Animated.View>
+            {current.timerSeconds > 0 && (
+              <View style={styles.timer}>
+                <View style={styles.timerTexts}>
+                  <Text style={styles.timerValue}>{formatTimer(cook.remaining)}</Text>
+                  <Text style={styles.timerLabel}>{cook.timeUp ? "Time's up!" : "Timer"}</Text>
+                </View>
+                <Pressable
+                  onPress={cook.toggleTimer}
+                  accessibilityRole="button"
+                  accessibilityLabel={cook.running ? "Pause the timer" : "Start the timer"}
+                  style={({ pressed }) => [styles.timerButton, pressed && styles.pressed]}
+                >
+                  <Ionicons
+                    name={cook.running ? "pause" : cook.timeUp ? "refresh" : "play"}
+                    size={20}
+                    color={COLORS.orange}
+                  />
+                </Pressable>
+              </View>
+            )}
 
-        <View style={styles.spacer} />
+            {cook.finished && (
+              <Text style={styles.finished} accessibilityRole="alert">
+                Enjoy your meal! 🎉
+              </Text>
+            )}
+          </Animated.View>
+        </ScrollView>
 
         <View style={styles.footer}>
           <Pressable
@@ -244,7 +246,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: COLORS.green,
   },
-  spacer: {
+  scroll: {
     flex: 1,
   },
   footer: {

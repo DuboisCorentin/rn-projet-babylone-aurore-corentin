@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, StyleSheet, Text, TextInput, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
+import { PressableScale } from "@/components/pressable-scale";
 import { Favorite, FAVORITE_NOTE_MAX_LENGTH } from "@/models/favorite";
 import { COLORS } from "@/theme/colors";
 
@@ -26,7 +28,7 @@ export function FavoriteNoteModal({ favorite, onSave, onClose }: FavoriteNoteMod
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-        <View style={styles.box}>
+        <Animated.View entering={FadeInDown.duration(220)} style={styles.box}>
           <Text style={styles.title}>My note</Text>
           <Text style={styles.recipe}>{favorite.title}</Text>
           <TextInput
@@ -43,19 +45,19 @@ export function FavoriteNoteModal({ favorite, onSave, onClose }: FavoriteNoteMod
           <Text style={styles.counter}>{note.length}/{FAVORITE_NOTE_MAX_LENGTH}</Text>
           {error !== "" && <Text style={styles.error}>{error}</Text>}
           <View style={styles.actions}>
-            <Pressable style={styles.button} onPress={onClose} accessibilityRole="button">
+            <PressableScale style={styles.button} onPress={onClose} accessibilityRole="button">
               <Text style={styles.cancelText}>Cancel</Text>
-            </Pressable>
-            <Pressable
+            </PressableScale>
+            <PressableScale
               style={[styles.button, styles.saveButton]}
               onPress={save}
               disabled={saving}
               accessibilityRole="button"
             >
               <Text style={styles.saveText}>{saving ? "Saving..." : "Save"}</Text>
-            </Pressable>
+            </PressableScale>
           </View>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

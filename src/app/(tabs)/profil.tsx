@@ -1,5 +1,6 @@
 import { BottomSheet } from "@/components/bottom-sheet";
 import { InfoRow } from "@/components/info-row";
+import { StateMessage } from "@/components/state-message";
 import { useAuth } from "@/hooks/use-auth";
 import { useUser } from "@/hooks/use-user";
 import {
@@ -24,7 +25,7 @@ const isWeb = Platform.OS === "web";
 
 export default function AccountPage() {
   const { user } = useAuth();
-  const profile = useUser(user?.userid);
+  const { profile, loading: profileLoading, error: profileError, retry: retryProfile } = useUser(user?.userid);
 
   const isDeleteSheetOpen = useSharedValue(false);
   const [password, setPassword] = useState("");
@@ -116,7 +117,9 @@ export default function AccountPage() {
 
   let updateSection = null;
 
-  if (!editing) {
+  if (profileError !== "" && !editing) {
+    updateSection = <StateMessage variant="error" message={profileError} onRetry={retryProfile} />;
+  } else if (!editing) {
     updateSection = (
       <View>
         <InfoRow label="First Name" value={profile?.firstname ?? ""} />
@@ -191,7 +194,8 @@ export default function AccountPage() {
           <Text style={styles.infosTitle}>My information</Text>
           {/* Le bouton Edit n'est affiché que hors mode édition */}
           {/* hitSlo permet d'agrandir la hitbox du bouton Edit */}
-          {!editing && (
+          {/* ni avant que le profil soit chargé : les champs seraient vides */}
+          {!editing && !profileLoading && profileError === "" && (
             <Pressable onPress={startUpdate} hitSlop={8}>
               <Text style={styles.editText}>Edit</Text>
             </Pressable>

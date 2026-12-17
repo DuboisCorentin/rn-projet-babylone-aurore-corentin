@@ -22,9 +22,18 @@ Recipes diaries
 
 Un document par recette mise en favori. L'id du document est l'id de la recette de l'API.
 
-- `isFavorite` : boolean
-- `isCooked` : boolean
-- `createdAt` : timestamp
+- `title` : string, titre de la recette
+- `imageUrl` : string, photo de la recette (URL TheMealDB)
+- `category` : string, clé de `RecipeCategory` (ex. `"beef"`)
+- `note` : string, facultatif (champ absent s'il n'y a pas de note), 300 caractères max
+- `createdAt` : timestamp serveur, fixé à l'ajout
+
+Opérations (`src/services/favorites-service.ts`) :
+
+- **Créer** : cœur du catalogue, `setDoc` avec `serverTimestamp()`.
+- **Lire** : écran Favorites, en temps réel avec `onSnapshot`.
+- **Modifier** : note personnelle, `updateDoc` ; une note vidée est supprimée avec `deleteField()`.
+- **Supprimer** : cœur du catalogue ou de l'écran Favorites, `deleteDoc`.
 
 ### Recettes perso - `users/{uid}/recipes/{recipeId}`
 
@@ -56,18 +65,18 @@ Règles de sécurité (`firestore.rules`) : seul le propriétaire (`request.auth
 
 Le profil de l'utilisateur. L'id du document est son uid Firebase Auth.
 
-- `firstName` : string, 50 caractères max
-- `lastName` : string, 50 caractères max
-- `email` : string (copie de l'e-mail Firebase Auth, pour l'affichage)
-- `createdAt` : timestamp
-- `updatedAt` : timestamp
+- `firstname` : string, prénom
+- `lastname` : string, nom
+- `createdAt` : timestamp serveur, fixé à l'inscription
+
+L'e-mail n'est pas copié dans Firestore : il vient de Firebase Auth. Les règles vérifient seulement que l'utilisateur est le propriétaire du document, pas le type ni la taille de ces champs.
 
 Opérations :
 
-- **Créer** : à l'inscription, après `createUserWithEmailAndPassword`, on crée le document `users/{uid}`.
+- **Créer** : à l'inscription, après `createUserWithEmailAndPassword`, on crée le document `users/{uid}`. Si cette création échoue, le compte Auth tout juste créé est supprimé pour pouvoir réessayer.
 - **Lire** : l'écran Profil affiche le prénom, le nom et l'e-mail.
-- **Modifier** : l'écran Profil permet de changer le prénom et le nom (`updateDoc`).
-- **Supprimer** : après avoir redemandé le mot de passe (`reauthenticateWithCredential`), on supprime d'abord la sous-collection `recipes` (`deleteAllPersonalRecipes`, par lots `writeBatch`), puis le document `users/{uid}`, puis le compte Firebase Auth (`deleteUser`). Firestore ne supprime pas les sous-collections avec leur document parent. Les favoris ne sont pas encore enregistrés dans Firestore : quand ils le seront, leur sous-collection devra être supprimée de la même façon.
+- **Modifier** : l'écran Profil permet de changer le prénom et le nom (`setDoc` avec `merge`, qui crée le profil s'il n'existe pas).
+- **Supprimer** : après avoir redemandé le mot de passe (`reauthenticateWithCredential`), on supprime d'abord les sous-collections `recipes` (`deleteAllPersonalRecipes`, par lots `writeBatch`) et `favorites` (`deleteAllFavorites`), puis le document `users/{uid}`, puis le compte Firebase Auth (`deleteUser`). Firestore ne supprime pas les sous-collections avec leur document parent.
 
 ## Fonctionnalités
 

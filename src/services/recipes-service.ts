@@ -54,13 +54,28 @@ function toIngredients(meal: MealResponse): Ingredient[] {
   return ingredients;
 }
 
-// Découpe le texte en étapes. L'API glisse des lignes comme "2" ou
-// "STEP 1" entre les étapes : on les retire
+// Numéro au début d'une étape : "2. Add…", "3) Add…", "STEP 1 - Add…".
+// (?!\d) : "1.5 cups" n'est pas un numéro
+const STEP_NUMBER = /^(step\s*\d+\s*[-–:.)]*|\d+\s*[.)](?!\d))\s*/i;
+
+// "1 Preheat…", "2 Add…" : un nombre seul n'est un numéro d'étape que si les lignes
+// se suivent (1, 2, 3…). Sinon c'est une quantité ("1 cup of oil") et on la garde
+function hasBareNumbers(lines: string[]): boolean {
+  const numbers = lines.map((line) => line.match(/^(\d+)\s/)).filter((match) => match !== null);
+  return numbers.length >= 3 && numbers.every((match, index) => Number(match[1]) === index + 1);
+}
+
+// Découpe le texte en étapes. L'application affiche déjà ses propres numéros : on retire
+// ceux de l'API, les lignes "2" ou "STEP 1", et les lignes sans texte (cases "▢")
 function toSteps(instructions: string): string[] {
-  return instructions
+  const lines = instructions
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line !== "" && !/^(step\s*)?\d+\.?$/i.test(line));
+    .filter((line) => /[a-z0-9]/i.test(line) && !/^(step\s*)?\d+\.?$/i.test(line));
+  const bareNumbers = hasBareNumbers(lines);
+  return lines
+    .map((line) => line.replace(bareNumbers ? /^\d+\s+/ : STEP_NUMBER, ""))
+    .filter((line) => line !== "");
 }
 
 // "Pasta,Curry" → ["Pasta", "Curry"]

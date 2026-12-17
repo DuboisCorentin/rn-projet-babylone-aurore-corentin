@@ -1,7 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
+import { PressableScale } from "@/components/pressable-scale";
 import { Favorite } from "@/models/favorite";
 import { RECIPE_CATEGORY_LABELS } from "@/models/recipe";
 import { COLORS } from "@/theme/colors";
@@ -10,14 +12,30 @@ type FavoriteCardProps = {
   favorite: Favorite;
   onOpen: () => void;
   onEditNote: () => void;
-  onRemove: () => void;
+  onRemove: () => Promise<string>;
 };
 
+const REMOVE_DURATION = 180;
+
 export function FavoriteCard({ favorite, onOpen, onEditNote, onRemove }: FavoriteCardProps) {
+  const visible = useSharedValue(1);
+  const removeStyle = useAnimatedStyle(() => ({
+    opacity: visible.get(),
+    transform: [{ scale: 0.9 + visible.get() * 0.1 }],
+  }));
+
+  function remove() {
+    visible.set(withTiming(0, { duration: REMOVE_DURATION }));
+    setTimeout(async () => {
+      const error = await onRemove();
+      if (error) visible.set(withTiming(1));
+    }, REMOVE_DURATION);
+  }
+
   return (
-    <View style={styles.card}>
-      <Pressable
-        style={({ pressed }) => [styles.photo, pressed && styles.pressed]}
+    <Animated.View style={[styles.card, removeStyle]}>
+      <PressableScale
+        style={styles.photo}
         onPress={onOpen}
         accessibilityRole="button"
         accessibilityLabel={`Open ${favorite.title}`}
@@ -28,28 +46,28 @@ export function FavoriteCard({ favorite, onOpen, onEditNote, onRemove }: Favorit
           <Text style={styles.category}>{RECIPE_CATEGORY_LABELS[favorite.category]}</Text>
           <Text style={styles.title} numberOfLines={2}>{favorite.title}</Text>
         </View>
-      </Pressable>
+      </PressableScale>
 
-      <Pressable
-        style={({ pressed }) => [styles.heart, pressed && styles.pressed]}
-        onPress={onRemove}
+      <PressableScale
+        style={styles.heart}
+        onPress={remove}
         hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel={`Remove ${favorite.title} from favorites`}
       >
         <Ionicons name="heart" size={18} color={COLORS.orange} />
-      </Pressable>
+      </PressableScale>
 
-      <Pressable
-        style={({ pressed }) => [styles.noteRow, pressed && styles.pressed]}
+      <PressableScale
+        style={styles.noteRow}
         onPress={onEditNote}
         accessibilityRole="button"
         accessibilityLabel={`Edit the note of ${favorite.title}`}
       >
         <Text style={styles.note}>{favorite.note ?? "Add a note"}</Text>
         <Ionicons name="pencil" size={15} color={COLORS.grey} />
-      </Pressable>
-    </View>
+      </PressableScale>
+    </Animated.View>
   );
 }
 
@@ -66,9 +84,6 @@ const styles = StyleSheet.create({
     height: 180,
     justifyContent: "flex-end",
     backgroundColor: COLORS.background,
-  },
-  pressed: {
-    opacity: 0.7,
   },
   gradient: {
     ...StyleSheet.absoluteFill,
