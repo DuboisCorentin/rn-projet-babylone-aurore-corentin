@@ -178,6 +178,8 @@ Choix techniques :
 - **Animations** (Reanimated) : apparition et retrait des cartes, compteur, fenêtre de note et boutons.
 
 - <img width="1500" height="802" alt="image" src="https://github.com/user-attachments/assets/de005dda-8e7f-4275-9119-ccac2cc8eec8" />
+<img width="645" height="1398" alt="IMG_1909" src="https://github.com/user-attachments/assets/080a9f78-702e-40e8-8376-4bacb4691e07" />
+
 
 
 Organisation (MVC) :
