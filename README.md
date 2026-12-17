@@ -6,11 +6,13 @@ Recipe Diaries in React Native
 
 Recipes diaries
 
+**Version web déployée** : https://duboiscorentin.github.io/rn-projet-babylone-aurore-corentin/
+
 ## Members
 
-- **Aurore Divine Mboungou** : managing favorites and recipe detail pages
-- **Corentin Dubois** : authentication and user management
-- **Babylone Isshak** : recipe catalog and recipe creation
+- **Aurore Divine Mboungou** ([Aurore-MB](https://github.com/Aurore-MB)) : configuration Firebase, favoris annotés (Context partagé, CRUD Firestore `favorites` en temps réel, notes, écran Favoris groupé par catégorie avec une `SectionList`, compteur), animations des favoris et corrections de bugs
+- **Corentin Dubois** ([DuboisCorentin](https://github.com/DuboisCorentin)) : authentification (inscription, connexion, déconnexion, écrans protégés), profil utilisateur (CRUD `users` : modification, suppression du compte), navigation (onglets, barre de navigation web), page détail d'une recette du catalogue (statistiques, ingrédients, étapes, animations), bottom sheet, déploiement GitHub Pages
+- **Babylone Isshak** ([babyIsk](https://github.com/babyIsk)) : architecture MVC, catalogue (modèle, service TheMealDB, filtres texte / catégories / pays, grille responsive, squelette de chargement), recettes personnelles (CRUD Firestore `recipes` avec photo, page de lecture, mode cuisine), écran de démarrage animé
 
 ## Public API used
 
@@ -97,6 +99,17 @@ Organisation (MVC) :
 - **Services** (`src/services/personal-recipes-service.ts`, `src/services/photo-service.ts`) : les seuls fichiers qui appellent Firestore ou les API natives.
 - **Hooks** (`use-personal-recipes`, `use-personal-recipe`, `use-recipe-form`, `use-photo-picker`, `use-cook-mode`) : l'état des écrans (union `loading | error | success`), l'abonnement `onSnapshot` au montage et le désabonnement au démontage.
 - **Composants** (`personal-recipe-row`, `create-recipe-card`, `confirm-delete-sheet`, `recipe-form`, `photo-field`, `cook-mode-card`, `cook-mode-view`) : affichage seulement, sans appel à Firebase.
+
+### Fonctionnalités en plus (hors barème)
+
+- **Catalogue complet (environ 790 recettes)** : la recherche par nom de TheMealDB est limitée à 25 résultats, on charge donc les recettes des 26 lettres en parallèle avec `Promise.all`.
+- **Squelette de chargement animé** sur l'accueil : la forme de la page s'affiche avec un reflet animé pendant le chargement du catalogue.
+- **Écran de démarrage animé** : le logo apparaît en tournant puis s'efface en fondu à l'ouverture de l'application.
+- **Mode cuisine pas à pas avec minuteur** : une étape à la fois en grand, avec un minuteur quand l'étape indique une durée.
+- **Règles Firestore qui vérifient la forme des données** : champs autorisés, types, tailles et `createdAt == request.time`, en plus du propriétaire.
+- **Temps réel (`onSnapshot`) sur Mes recettes et le profil** : une modification apparaît tout de suite, sans recharger.
+- **Navigation adaptée** : barre de navigation en haut sur le web, onglets en bas sur mobile.
+- **Afficher ou masquer le mot de passe** sur les écrans de connexion et d'inscription.
 
 ## Utilisation de l'IA
 
