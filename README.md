@@ -90,8 +90,8 @@ Opérations :
 
 - **Home** (`src/app/(tabs)/index.tsx`, URL `/`) : toutes les recettes de TheMealDB (environ 790), recherche texte (titre, catégorie, ingrédients) et filtres combinables par catégorie et par pays, compteur de recettes, squelette animé pendant le chargement, message d'erreur avec « Retry », message quand aucune recette ne correspond.
 
-<img width="600" alt="image" src="https://github.com/user-attachments/assets/092e1e62-e1b8-4c4f-a88d-1bd40defc59b" />
-<img width="250" alt="image" src="https://github.com/user-attachments/assets/709e8bb3-e4d5-408f-b5c3-8d620d4e03b4" /><img width="250" alt="image" src="https://github.com/user-attachments/assets/c290fd0b-5c02-4af3-8f85-2d3d0d2414a5" /><img width="250" alt="image" src="https://github.com/user-attachments/assets/5cc53ded-e0f4-4870-9cea-4897e43c5a7d" /><img width="250" alt="image" src="https://github.com/user-attachments/assets/55f721b7-131f-4f2a-804b-bff4af9082b4" />
+<img width="900" alt="image" src="https://github.com/user-attachments/assets/092e1e62-e1b8-4c4f-a88d-1bd40defc59b" />
+<img width="250" alt="image" src="https://github.com/user-attachments/assets/709e8bb3-e4d5-408f-b5c3-8d620d4e03b4" /> <img width="250" alt="image" src="https://github.com/user-attachments/assets/c290fd0b-5c02-4af3-8f85-2d3d0d2414a5" /> <img width="250" alt="image" src="https://github.com/user-attachments/assets/5cc53ded-e0f4-4870-9cea-4897e43c5a7d" /> <img width="250" alt="image" src="https://github.com/user-attachments/assets/55f721b7-131f-4f2a-804b-bff4af9082b4" />
   
 - **Carte d'une recette** (`src/components/recipe-card.tsx`) : un appui ouvre le détail (`/recipes/[id]`), le cœur ajoute ou retire la recette des favoris.
 
