@@ -3,6 +3,7 @@ import { FirebaseError } from "firebase/app";
 import { EmailAuthProvider, User, createUserWithEmailAndPassword, deleteUser, signOut as firebaseSignOut, onAuthStateChanged, reauthenticateWithCredential, signInWithEmailAndPassword } from "firebase/auth";
 import { deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, db } from "./firebase";
+import { deleteAllFavorites } from "./favorites-service";
 import { deleteAllPersonalRecipes } from "./personal-recipes-service";
 
 
@@ -13,22 +14,43 @@ function toAppUser(user: User): AppUser {
     };
 }
 
+// Terminée quand aucune inscription n'est en cours
+let signUpInProgress: Promise<void> = Promise.resolve();
+
 export function subscribeToAuth(
     onChange: (user: AppUser | null) => void,
 ) {
-    return onAuthStateChanged(auth, (user) => 
-    onChange(user ? toAppUser(user) : null),
-)};
+    return onAuthStateChanged(auth, async () => {
+        // Firebase connecte l'user dès la création du compte, avant que son profil existe :
+        // on attend la fin de l'inscription, sinon le formulaire disparaît avec son message d'erreur
+        await signUpInProgress;
+        onChange(auth.currentUser ? toAppUser(auth.currentUser) : null);
+    });
+}
 
 export async function signUp(email: string, password: string, firstname: string, lastname: string) {
-    const userCreated = await createUserWithEmailAndPassword(auth, email, password); // fonction déjà existance avec Firebase pour créer un compte
-    // userCreated contient l'utilisateur qu'on vient de créer dans Firebase, pour ensuite lui ajouter un document relié pour stocker son nom et prénom
-    await setDoc(doc(db, "users", userCreated.user.uid), {
-        firstname: firstname,
-        lastname: lastname,
-        createdAt: serverTimestamp()
-    });
+    let endSignUp = () => {};
+    signUpInProgress = new Promise((resolve) => { endSignUp = resolve; });
 
+    try {
+        const userCreated = await createUserWithEmailAndPassword(auth, email, password); // fonction déjà existance avec Firebase pour créer un compte
+        // userCreated contient l'utilisateur qu'on vient de créer dans Firebase, pour ensuite lui ajouter un document relié pour stocker son nom et prénom
+        try {
+            await setDoc(doc(db, "users", userCreated.user.uid), {
+                firstname: firstname,
+                lastname: lastname,
+                createdAt: serverTimestamp()
+            });
+        } catch (err) {
+            // Le profil n'a pas pu être créé : on supprime le compte qu'on vient de créer pour pouvoir réessayer.
+            // Un compte déjà existant ne passe jamais ici : createUserWithEmailAndPassword échoue avant.
+            // Si cette suppression échoue aussi, le profil pourra être rempli depuis la page profil.
+            await deleteUser(userCreated.user).catch(() => {});
+            throw err;
+        }
+    } finally {
+        endSignUp();
+    }
 }
 
 export async function signIn(email: string, password: string ) {
@@ -51,8 +73,9 @@ export async function deleteAccount(password: string) {
     await reauthenticateWithCredential(user, credentials);
 
     // on supprime d'abord les sous-collections (Firestore ne le fait pas tout seul
-    // quand on supprime le document parent) : ici les recettes perso
+    // quand on supprime le document parent) : ici les recettes perso et les favoris
     await deleteAllPersonalRecipes(user.uid);
+    await deleteAllFavorites(user.uid);
 
     // tant que l'user est toujours connecté on supprime le document associé à l'user
     // car si on supprime le compte, la base firestore va nous refuser l'accès 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
 import { CatalogSkeleton } from "@/components/catalog-skeleton";
@@ -28,7 +29,13 @@ export default function CatalogScreen() {
   const areas = useAreas();
   const router = useRouter();
   const { user } = useAuth();
-  const profile = useUser(user?.userid);
+  const { profile } = useUser(user?.userid);
+  const [favoriteError, setFavoriteError] = useState("");
+
+  // toggleFavorite renvoie un message d'erreur, vide si tout va bien
+  const handleToggleFavorite = async (recipe: Recipe) => {
+    setFavoriteError(await toggleFavorite(recipe));
+  };
 
   const openRecipe = (id: string) =>
     router.push({ pathname: "/recipes/[id]", params: { id } });
@@ -48,6 +55,11 @@ export default function CatalogScreen() {
 
   return (
     <View style={styles.screen}>
+      {favoriteError !== "" && (
+        <Text style={styles.error} accessibilityRole="alert">
+          {favoriteError}
+        </Text>
+      )}
       <FlatList
         // FlatList ne change pas de nombre de colonnes à chaud :
         // changer sa key force un nouveau montage
@@ -82,7 +94,7 @@ export default function CatalogScreen() {
             <RecipeCard
               recipe={item}
               isFavorite={isFavorite(item.id)}
-              onToggleFavorite={toggleFavorite}
+              onToggleFavorite={handleToggleFavorite}
               onPress={openRecipe}
             />
           </View>
@@ -102,6 +114,12 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: COLORS.white,
+  },
+  error: {
+    padding: 12,
+    textAlign: "center",
+    fontSize: 13,
+    color: COLORS.red,
   },
   list: {
     flex: 1,
