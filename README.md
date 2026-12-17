@@ -1,5 +1,3 @@
-# ProjetReactNative
-
 Recipe Diaries in React Native
 
 ## Subject
@@ -106,6 +104,36 @@ Opérations :
 - **Mode cuisine** (`src/app/personal-recipes/[id]/cook.tsx`) : les étapes une par une en grand, ingrédients de l'étape, minuteur quand l'étape contient une durée (« 15 min », « 1 h »).
 
 Photo du plat : appareil photo ou galerie sur mobile et tablette, explorateur de fichiers sur le web (`expo-image-picker`), puis compression (`expo-image-manipulator`).
+
+### "Connexion et Inscription"
+`https://duboiscorentin.github.io/rn-projet-babylone-aurore-corentin/personal-recipes/signin` (signin / signup)
+
+- **Signin and Signup** (`src/app/(auth)/signup.tsx`) : Création de comptes avec l'email, le mot de passe et des infos personnelles (nom et prénom). Connexion avec email et mot de passe.
+<img width="1920" alt="image" src="https://github.com/user-attachments/assets/109d06ba-beed-4d2a-86b1-fd45bff79924" />
+<img width="250" alt="image" src="https://github.com/user-attachments/assets/d744f4d4-732d-4077-b7bb-5c32df60e0cf" />
+
+
+### "Page de profil"
+`https://duboiscorentin.github.io/rn-projet-babylone-aurore-corentin/personal-recipes/profil`
+
+- **My Account** (`src/app/(tabs)/profil.tsx`) : Affichage des informations de l'utilisateur (nom, prénom, email). Bouton 'Edit' pour modifier son nom et son prénom. Bouton pour supprimer son compte et bouton pour se déconnecter.
+
+Le bouton pour supprimer son compte fait apparaitre un 'bottom sheet' pour entrer son mot de passe avant de valider la suppression.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/0a046b0d-a0e5-4999-8a51-54f2919cab25" />
+<img width="250" alt="image" src="https://github.com/user-attachments/assets/07a46657-7cf4-441a-8b2f-e030c011fb72" />
+
+
+
+### "Page de détail d'une recette"
+`https://duboiscorentin.github.io/rn-projet-babylone-aurore-corentin/personal-recipes/recipes/53151` (recipes/[id] dans le code) 
+
+- **Recipe** (`src/app/recipes/[id].tsx`) : Titre et image de la recette. Tags, Nombre d'ingédients, nombre d'étapes et origine (si présente). Liste déroulante pour la liste d'ingrédients. Liste des étapes.
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/1bb9564b-c7cf-40e1-aca3-5f8bdee84ece" />
+<img width="250" alt="image" src="https://github.com/user-attachments/assets/06678f8d-6c82-425a-874b-f55bf4723241" />
+
+
 
 Organisation (MVC) :
 
